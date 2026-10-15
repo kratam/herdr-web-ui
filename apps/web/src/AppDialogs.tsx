@@ -27,6 +27,7 @@ import type { useLocalHealth } from "./lib/useLocalHealth.ts";
 import type { useUpdates } from "./lib/updates.ts";
 import type { useSidebarLayout } from "./lib/useSidebarLayout.ts";
 import type { useCommandPalette } from "./lib/useCommandPalette.ts";
+import type { usePaletteNavigation } from "./lib/usePaletteNavigation.ts";
 import type { usePaneObserving } from "./lib/paneObserving.ts";
 import type { useSettingsDialog } from "./lib/useSettingsDialog.ts";
 import type { usePreferencesSync } from "./lib/preferencesSync.ts";
@@ -61,6 +62,7 @@ export interface AppDialogsProps {
   terminalPeek: ReturnType<typeof useSelectionState>["terminalPeek"];
   filePanelAvailable: ReturnType<typeof useSidebarLayout>["filePanelAvailable"];
   paletteOpen: ReturnType<typeof useCommandPalette>["paletteOpen"];
+  paletteNavigation: ReturnType<typeof usePaletteNavigation>;
   paletteQuery: ReturnType<typeof useCommandPalette>["paletteQuery"];
   setPaletteOpen: ReturnType<typeof useCommandPalette>["setPaletteOpen"];
   filesOpen: ReturnType<typeof useFilePanels>["filesOpen"];
@@ -124,7 +126,7 @@ export interface AppDialogsProps {
 export function AppDialogs({
   settings, hiddenMachines, auth, security, readBridgeHealth, machineSessions, machines, selectedMachineId, selectedMachine, snapshot, machinesRef, updateRemote,
   machineDialog, addPcPreset, closeMachineDialog, newSessionMachineId, viewOnly, health, shownHealth, readLocalHealth, updates, selectedPaneId, terminalPeek,
-  filePanelAvailable, paletteOpen, paletteQuery, setPaletteOpen, filesOpen, setFilesOpen, filesDocked, viewing, openFile, closeFile, diffViewing, closeDiff, releaseDiff,
+  filePanelAvailable, paletteOpen, paletteNavigation, paletteQuery, setPaletteOpen, filesOpen, setFilesOpen, filesDocked, viewing, openFile, closeFile, diffViewing, closeDiff, releaseDiff,
   presentation, fileDocked, webPage, openDiffFile, reportFileKind, toggleFilePresentation, diffPaneObserving, settingsOpen, settingsLinkPage, settingsLinkSection,
   settingsSection, closeSettings, onSettingsPage, newSessionOpen, newPrefill, setNewFields, newSessionPending, newTab, sessionHistory, worktreeFor, setWorktreeFor,
   settingsSaveError, settingsSavePaused, settingsSaveRetrying, retrySettingsSave, fileEditable, load, afterTabCreate, enableNotifications, selectTarget, selectTargetRef, selectedPane,
@@ -221,7 +223,7 @@ export function AppDialogs({
           || !machinesRef.current.find((m) => m.id === machineId)?.snapshot?.panes.some((p) => p.pane_id === opened.pane_id));
       }} />}
       {unsentFor && <UnsentTextDialog machines={machines} target={unsentFor} canRecover={unsentFor.pane.agent != null} onClose={closeUnsent} onRecover={recover} />}
-      <CommandPalette key={selectedMachineId} machines={sidebarMachines} onSelect={selectTarget} open={paletteOpen} initialQuery={paletteQuery} onClose={() => setPaletteOpen(false)} snapshot={snapshot} online={selectedMachine?.state === "connected"} selectedPaneId={selectedPaneId}
+      <CommandPalette paneNavigation={paletteNavigation} key={selectedMachineId} machines={sidebarMachines} onSelect={selectTarget} open={paletteOpen} initialQuery={paletteQuery} onClose={() => setPaletteOpen(false)} snapshot={snapshot} online={selectedMachine?.state === "connected"} selectedPaneId={selectedPaneId}
         view={terminalPeek !== null ? "terminal" : view} actions={actions} watching={viewOnly(selectedMachineId)} />
       <MarkdownLinkMenu />
     </>
