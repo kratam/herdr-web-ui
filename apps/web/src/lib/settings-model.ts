@@ -35,6 +35,12 @@ export type UsageSort = "manual" | "remaining" | "used";
 export type Palette = ThemeId;
 export type ChatWidth = "narrow" | "default" | "wide" | "full";
 export const CHAT_WIDTHS: readonly ChatWidth[] = ["narrow", "default", "wide", "full"];
+/** Helyi beállítás: az Auto megtartja az upstream viselkedést (érintőképernyőn nincs autofókusz); az On iPaden is fókuszál. */
+export type ChatAutoFocus = "auto" | "on" | "off";
+export const CHAT_AUTO_FOCUS: readonly ChatAutoFocus[] = ["auto", "on", "off"];
+export function shouldAutoFocusChat(mode: ChatAutoFocus, coarse: boolean): boolean {
+  return mode === "on" || (mode === "auto" && !coarse);
+}
 export type VoiceButton = "auto" | "on" | "off";
 export const VOICE_BUTTONS: readonly VoiceButton[] = ["auto", "on", "off"];
 export type VoiceEngineChoice = "auto" | "browser" | "server";
@@ -179,6 +185,7 @@ export interface Settings {
   uiFontSize: number | null;
   uiFontFamily: string;
   chatWidth: ChatWidth;
+  chatAutoFocus: ChatAutoFocus;
   /** true: Enter sends in the composer, Shift+Enter breaks the line; false: Ctrl/Cmd+Enter sends. Chosen in
    *  Settings for this device; null until then: Return breaks the line on a touch screen, as in the ChatGPT and
    *  Claude apps, and Enter sends elsewhere (enterSendsOn). Kept in a key of its own (ENTER_SENDS_STORAGE_KEY) */
@@ -326,6 +333,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uiFontSize: null,
   uiFontFamily: "",
   chatWidth: "default",
+  chatAutoFocus: "auto",
   enterSends: null,
   autoSendQueued: true,
   autoTabNames: true,

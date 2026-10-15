@@ -17,7 +17,7 @@ import { sanitizeGroupNames, sanitizeGroupOf } from "./namedAgentGroups.ts";
 import { WEB_LINK_TARGETS } from "./webPanel.ts";
 import { FILE_OPEN_TARGETS } from "./filePresentation.ts";
 import { CLAUDE_EFFORTS, CLAUDE_LAUNCH_MODES, CODEX_EFFORTS, CODEX_LAUNCH_MODES, launchChoiceFault, sanitizeAgentModels, sanitizeAgentPermissions } from "./agentLaunchMode.ts";
-import { CHAT_WIDTHS, DEFAULT_SETTINGS, DIFF_STYLES, isDictationLanguage, VOICE_BUTTONS, VOICE_ENGINES, WORKING_STYLES, type AgentSort, type ChatWidth, type FileFontBase, type Settings, type VoiceButton, type VoiceEngineChoice, type WorkingStyle } from "./settings-model.ts";
+import { CHAT_AUTO_FOCUS, CHAT_WIDTHS, DEFAULT_SETTINGS, DIFF_STYLES, isDictationLanguage, VOICE_BUTTONS, VOICE_ENGINES, WORKING_STYLES, type AgentSort, type ChatAutoFocus, type ChatWidth, type FileFontBase, type Settings, type VoiceButton, type VoiceEngineChoice, type WorkingStyle } from "./settings-model.ts";
 
 export const QUICK_REPLIES_MAX = 12;
 export const USAGE_KEYS_MAX = 64;
@@ -152,6 +152,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     sidebarBackgroundWorkspaces: record["sidebarBackgroundWorkspaces"] === true,
     chatFontFamily: sanitizeFontFamily(record["chatFontFamily"]),
     chatWidth: CHAT_WIDTHS.includes(record["chatWidth"] as ChatWidth) ? record["chatWidth"] as ChatWidth : DEFAULT_SETTINGS.chatWidth,
+    chatAutoFocus: CHAT_AUTO_FOCUS.includes(record["chatAutoFocus"] as ChatAutoFocus) ? record["chatAutoFocus"] as ChatAutoFocus : DEFAULT_SETTINGS.chatAutoFocus,
     enterSends: typeof record["enterSends"] === "boolean" ? record["enterSends"] : null,
     autoSendQueued: typeof record["autoSendQueued"] === "boolean" ? record["autoSendQueued"] : DEFAULT_SETTINGS.autoSendQueued,
     autoTabNames: typeof record["autoTabNames"] === "boolean" ? record["autoTabNames"] : DEFAULT_SETTINGS.autoTabNames,

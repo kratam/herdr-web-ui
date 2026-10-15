@@ -16,7 +16,7 @@ import { SETTING_SCOPE, telemetrySettingsSnapshot, alertPrefs, CHAT_LANE_MAX_REM
 import { CHAT_WIDTHS, DEFAULT_SETTINGS, DICTATION_LANGUAGES, VOICE_BUTTONS, VOICE_ENGINES } from "./settings-model.ts";
 import { CHAT_FONT_MAX, CHAT_FONT_MIN, QUICK_REPLIES_MAX, QUICK_REPLY_MAX_CHARS, sanitizeSettings } from "./settings-sanitize.ts";
 import { applyToDocument, KEY_BAR_REVISION_STORAGE_KEY, KEY_BAR_STORAGE_KEY, loadSettings, pcLoadOn, saveBootRows, saveSettings, secretFieldOn, TERMINAL_SECRET_FIELD_STORAGE_KEY, WORKING_STYLE_STORAGE_KEY } from "./settings.ts";
-import { WORKING_STYLES } from "./settings-model.ts";
+import { shouldAutoFocusChat, WORKING_STYLES } from "./settings-model.ts";
 import { customRow, NO_CUSTOM_THEMES, readThemeFile, withTheme } from "./customThemes.ts";
 import { CUSTOM_ROWS_STORAGE_KEY, CUSTOM_THEMES_STORAGE_KEY } from "./themeBoot.ts";
 import { sanitizeSettings as oldSanitizeSettings, saveSettings as oldSaveSettings } from "./settings.legacy-fixture.ts";
@@ -1941,3 +1941,19 @@ describe("shared settings", () => {
   });
 });
 
+
+describe("automatic chat focus", () => {
+  it("keeps the upstream behavior until a device opts in or out", () => {
+    expect(DEFAULT_SETTINGS.chatAutoFocus).toBe("auto");
+    expect(sanitizeSettings({}).chatAutoFocus).toBe("auto");
+    expect(shouldAutoFocusChat("auto", true)).toBe(false);
+    expect(shouldAutoFocusChat("on", true)).toBe(true);
+    expect(shouldAutoFocusChat("off", false)).toBe(false);
+  });
+  it("persists each device choice and falls back to Auto for malformed values", () => {
+    for (const chatAutoFocus of ["auto", "on", "off"] as const) {
+      expect(sanitizeSettings(JSON.parse(JSON.stringify(sanitizeSettings({ chatAutoFocus })))).chatAutoFocus).toBe(chatAutoFocus);
+    }
+    for (const chatAutoFocus of [null, true, 1, "On", ["on"]]) expect(sanitizeSettings({ chatAutoFocus }).chatAutoFocus).toBe("auto");
+  });
+});

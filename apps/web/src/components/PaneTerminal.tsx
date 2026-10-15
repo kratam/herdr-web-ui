@@ -56,6 +56,7 @@ import { rememberUploadedImage } from "../lib/uploadedImages.ts";
 import type { PaneControls, PaneView } from "../lib/actions.ts";
 import { usePaneLane } from "../lib/chatLane.ts";
 import { quickReplyButtons, secretFieldOn, terminalScrollbackBytes, useSettings } from "../lib/settings.ts";
+import { shouldAutoFocusChat } from "../lib/settings-model.ts";
 import type { KeyBarItem } from "../lib/keyBar.ts";
 import { clearSentHistory } from "../lib/sentHistory.ts";
 import { KeyBarMic } from "./KeyBarMic.tsx";
@@ -1010,7 +1011,7 @@ export function PaneTerminal({
           key={paneId}
           paneId={paneId}
           inert={peek !== null}
-          autoFocus={active && !autoSelected && !coarse}
+          autoFocus={active && !autoSelected && shouldAutoFocusChat(settings.chatAutoFocus, coarse)}
           active={active}
           agent={chatAgent}
           agentStatus={agentStatus}
