@@ -55,7 +55,7 @@ import { rememberUploadedImage } from "../lib/uploadedImages.ts";
 import { TERMINAL_HARNESSES } from "../../shared/harness-tool.ts";
 import type { PaneControls, PaneView } from "../lib/actions.ts";
 import { usePaneLane } from "../lib/chatLane.ts";
-import { quickReplyButtons, secretFieldOn, useSettings } from "../lib/settings.ts";
+import { quickReplyButtons, secretFieldOn, shouldAutoFocusChat, useSettings } from "../lib/settings.ts";
 import { createDoubleTap } from "../lib/doubleTap.ts";
 import { KEY_BAR_SHOWN_QUERY, keyBarFloats, type KeyBarItem, type KeyBarTextItem } from "../lib/keyBar.ts";
 import { readTerminalDraft, TERMINAL_LINE_LIMIT, writeTerminalDraft } from "../lib/terminalDraft.ts";
@@ -1660,7 +1660,7 @@ export function PaneTerminal({
           key={paneId}
           paneId={paneId}
           inert={peek !== null}
-          autoFocus={active && !autoSelected && !coarse}
+          autoFocus={active && !autoSelected && shouldAutoFocusChat(settings.chatAutoFocus, coarse)}
           active={active}
           agent={agent}
           agentStatus={agentStatus}
