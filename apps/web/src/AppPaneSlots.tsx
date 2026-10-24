@@ -37,6 +37,8 @@ import type { AppActions, PaneControls, PaneView } from "./lib/actions.ts";
 import type { useSearchRequest } from "./lib/useSearchRequest.ts";
 import type { HerdrPane } from "../../../packages/protocol/protocol.ts";
 import type { useRenameRequest } from "./lib/useRenameRequest.ts";
+import type { useGgOverview } from "./lib/useGgOverview.ts";
+import type { useGgOverview } from "./lib/useGgOverview.ts";
 import type { useFilePanels } from "./lib/useFilePanels.ts";
 import type { useConnectionChip, useServerMessageHandler } from "./lib/useConnectionChip.ts";
 import type { HerdrIdentity } from "../../../packages/protocol/machines.ts";
@@ -50,6 +52,10 @@ function SlotSessions({ slot, machineIds, children }: { slot: SplitSlot; machine
 }
 
 export interface AppPaneSlotsProps {
+  /** saját GG-áttekintő: a tabsor Áttekintés-tabja */
+  ggTabOverview: ReturnType<typeof useGgOverview>["tabOverview"];
+  /** saját GG-áttekintő */
+  gg: ReturnType<typeof useGgOverview>;
   apple: boolean;
   settings: ReturnType<typeof useSettings>["settings"];
   resolvedEntry: ReturnType<typeof useSettings>["resolvedEntry"];
@@ -130,6 +136,7 @@ export interface AppPaneSlotsProps {
 
 /** The pane area: one slot per shown half of a split, each with its tab row, its pane and its terminal. */
 export const AppPaneSlots = memo(function AppPaneSlots({
+  ggTabOverview,
   apple, settings, resolvedEntry, auth, machines, selectedMachineId, selectedMachine, snapshot, viewOnly, selectedPaneId, terminalPeek, setTerminalPeek, endPeek,
   autoSelected, takesKeyboard, wideScreen, viewPicks, split, lastKeyAtRef, paneDragging, paneAreaRef, tabDrag, paneControls, findRequest, searchRequest, requestSearch, searchable,
   renameRequest, clearRenameRequest, closeTabRequest, clearCloseTabRequest, paneActionsRef, openFile, setConnected, setConnectedBefore, paneLost, setOutputStopped,
@@ -204,7 +211,7 @@ export const AppPaneSlots = memo(function AppPaneSlots({
             <CrashProbe region="pane" />
             {!(slotSnapshot && pane && workspace) && slotBar}
             {slotSnapshot && pane && workspace && !(active && classicStripInHeader) && (
-              <TabStrip snapshot={slotSnapshot} workspace={workspace} selectedPane={pane} panelId={slotPanelId} splitDrag={wideScreen} browserTabs={paneSplit && wideScreen && !tabsInHeader} onSelectPane={onSelect} picks={active ? picks : undefined}
+              <TabStrip snapshot={slotSnapshot} workspace={workspace} selectedPane={pane} panelId={slotPanelId} splitDrag={wideScreen} browserTabs={paneSplit && wideScreen && !tabsInHeader} onSelectPane={onSelect} overview={ggTabOverview(onSelect, pane.pane_id, machineId, workspace.workspace_id)} picks={active ? picks : undefined}
                 inHeader={tabsInHeader} sheet={active ? tabSheet : null} onSheetClose={closeTabSheet} end={slotEnd} closable={auth?.role !== "watch"}
                 renameRequest={active && renameRequest?.machineId === machineId && renameRequest.paneId === pane.pane_id ? renameRequest : null}
                 onRenameHandled={clearRenameRequest}

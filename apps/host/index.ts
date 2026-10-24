@@ -5,6 +5,7 @@ import { claimServerState, machineEngine, machineFailure, machineHerdrBinary, ma
 import { ProfileFolderError, profileFolderRefusal } from "./platform/profile-marker.ts";
 import { holdForLife, OwnerGuardBusy } from "./platform/owner-guard.ts";
 import { fleetPreview } from "./platform/preview.ts";
+import { GgOverviewService, liveRepositoryRoots } from "./services/gg/gg-overview.ts";
 import { createCore, type SocketData } from "./core/index.ts";
 import { ClientConnectionLog } from "./routes/client-connection-log.ts";
 import { RequestLog } from "./routes/request-log.ts";
@@ -515,6 +516,7 @@ export function createServer(
     if (account !== null) {
       try { usageAccounts.restore(account); }
       catch (error) { console.warn("Could not restore the signed-in account to Ovis", error instanceof Error ? error.message : String(error)); }
+  const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots });
     }
   });
   const voice = options.voice ?? new VoiceService({ stateDir, env: process.env, fetch });
@@ -770,7 +772,7 @@ export function createServer(
       ...(options.herdrCoreInstaller ? { installer: options.herdrCoreInstaller } : {}),
       ...(options.herdrImport ? { importFrom: options.herdrImport } : {}),
     }) : null,
-    options, relay: ovisRelay, relayReceiptIds: new RelayReceiptIds(), dispatch: handleRequest, hostname, token, windowSecret, bridgeToken, bootId, devices, joins, accountMailbox, accountHolds, accountRows, preferences, herdrSidebar, identityOf, serveOnly, tailnetNodes, whoisNode: (address: string) => tailnet.node(address), portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, cliProxyRoutes, usageLogin, usage, usageAccounts, peerUsageSync, systemSampler, fontsDir: join(stateDir, "fonts"), voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartup,
+    options, relay: ovisRelay, relayReceiptIds: new RelayReceiptIds(), dispatch: handleRequest, hostname, token, windowSecret, bridgeToken, bootId, devices, joins, accountMailbox, accountHolds, accountRows, preferences, herdrSidebar, identityOf, serveOnly, tailnetNodes, whoisNode: (address: string) => tailnet.node(address), portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, cliProxyRoutes, usageLogin, usage, ggOverview, usageAccounts, peerUsageSync, systemSampler, fontsDir: join(stateDir, "fonts"), voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartup,
     accountMove,
     bridgeChannel: channelKey !== undefined,
     get localConfirms() { return devices.accountPolicyActive() ? localConfirms : undefined; },

@@ -1,6 +1,7 @@
 export type ViewedScope = "workspace" | "tab";
 /** `pc`: the pane last viewed on a PC, keyed by the PC's own ID, which the header's PC list opens it at */
-type StoredScope = ViewedScope | "pc";
+// helyi GG-áttekintés: a munkaterület nézete (áttekintés vagy pane) külön kulcson
+type StoredScope = ViewedScope | "pc" | "workspace-view";
 
 const KEY = "ovis:last-viewed-pane";
 const LIMIT = 200;

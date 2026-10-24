@@ -99,6 +99,8 @@ interface ConfirmState { title: string; body: string; action?: string; run: () =
   closes?: CloseScope | undefined; escalation?: { label: string; code: string; run: () => void | Promise<void> } }
 
 export interface SidebarProps {
+  /** Saját GG-áttekintő megnyitása a workspace nevére kattintva. */
+  onWorkspaceOverview?: (workspaceId: string, paneId: string) => void;
   snapshot: SessionSnapshot | null;
   online: boolean;
   selectedPaneId: string | null;
@@ -109,7 +111,7 @@ export interface SidebarProps {
   agentOwnItems?: (paneId: string) => RowMenuItem[];
 }
 
-export const Sidebar = memo(function Sidebar({ snapshot: rawSnapshot, online, selectedPaneId, actions, watching = false, agentOwnItems }: SidebarProps) {
+export const Sidebar = memo(function Sidebar({ snapshot: rawSnapshot, online, selectedPaneId, actions, watching = false, agentOwnItems, onWorkspaceOverview }: SidebarProps) {
   const t = useT();
   const { settings } = useSettings();
   const twoLine = settings.sidebarRows === "two";
@@ -905,7 +907,7 @@ export const Sidebar = memo(function Sidebar({ snapshot: rawSnapshot, online, se
           onFocus={() => { if (online && !selected && pane.agent != null) scheduleHoverPrefetch(`sidebar-ws:${machineId}:${pane.pane_id}`, () => warmPaneSwitch(pressPane, machineId, pane.pane_id)); }}
           onBlur={() => cancelHoverPrefetch()}
           onPointerDown={(event) => { if (event.button === 0 && !event.ctrlKey && !selected && pane.agent != null) immediatePanePrefetch(pressPane, machineId, pane.pane_id); }}
-          onClick={() => { if (foldable) toggleFold(); else actions.selectPane(pane.pane_id); }}
+          onClick={() => { if (foldable) toggleFold(); else if (onWorkspaceOverview) onWorkspaceOverview(workspace.workspace_id, pane.pane_id); else actions.selectPane(pane.pane_id); }}
           onKeyDown={(event) => {
             onRowKeyDown(event, workspace.workspace_id);
             if (event.defaultPrevented) return;
@@ -920,7 +922,7 @@ export const Sidebar = memo(function Sidebar({ snapshot: rawSnapshot, online, se
             }
             if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();
-            if (foldable) toggleFold(); else actions.selectPane(pane.pane_id);
+            if (foldable) toggleFold(); else if (onWorkspaceOverview) onWorkspaceOverview(workspace.workspace_id, pane.pane_id); else actions.selectPane(pane.pane_id);
           }}
         >
           {/* a compact top-level row keeps its face alone; a worktree, which has none, keeps its mark */}

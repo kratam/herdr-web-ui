@@ -25,6 +25,7 @@ import type { ShellAgentLocator } from "../agents/shell-agents.ts";
 import type { AgentDetector } from "../panes/agent-catalog-detect.ts";
 import type { KeyPair } from "../../../packages/crypto/vendor/paseo-e2ee/e2ee.ts";
 import type { StateFolderHold } from "../platform/state-folder.ts";
+import type { GgOverviewService } from "../services/gg/gg-overview.ts";
 
 export type ServerOptions = {
   profile?: "machine";
@@ -81,6 +82,8 @@ export type ServerOptions = {
   usage?: UsageService;
   peerUsageSync?: PeerUsageSync;
   system?: SystemSampler | null;
+  /** Saját GG-kiegészítés; a teszt a titok nélküli olvasót adja be. */
+  ggOverview?: GgOverviewService;
   /** Tests supply an isolated proxy service, never a user's configured instance. */
   cliProxy?: CLIProxyService;
   /** Tests use a disposable credential home and stand-in CLI binaries. */

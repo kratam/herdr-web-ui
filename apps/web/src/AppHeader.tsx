@@ -38,6 +38,8 @@ import type { useHerdrPrefixKeys } from "./lib/herdrKeys.ts";
 import type { useMediaQuery } from "./lib/useMediaQuery.ts";
 import type { useTabSheet } from "./lib/useTabSheet.ts";
 import type { MoreMenu } from "./lib/moreMenu.ts";
+import type { useGgOverview } from "./lib/useGgOverview.ts";
+import { GgOverviewTitle } from "./components/GgOverview.tsx";
 
 export const LENS_OPTION_CLS =
   "lens-option relative z-[1] inline-flex items-center justify-center gap-[calc(var(--space-1)+var(--hairline))] min-w-0 px-[calc(var(--space-2-5)+var(--hairline))] py-0 bg-transparent border-0 rounded-sm text-text-dim text-xs cursor-pointer whitespace-nowrap [transition:color_var(--dur-fast)_var(--ease-out),background-color_var(--dur-fast)_var(--ease-out)] [&_svg]:flex-none [&_svg]:w-[var(--icon-size-sm)] [&_svg]:h-[var(--icon-size-sm)] aria-pressed:text-text-strong aria-pressed:font-[var(--fw-selected)] aria-pressed:[&_svg]:text-text-strong [@media(hover:hover)]:[&:hover:not([aria-pressed='true'])]:text-text [&:active:not([aria-pressed='true'])]:text-text-strong [@media(min-width:769px)_and_(hover:hover)]:[&:hover:not([aria-pressed='true'])]:[background:color-mix(in_srgb,var(--text)_5%,transparent)] [@media(min-width:769px)]:[&:active:not([aria-pressed='true'])]:[background:color-mix(in_srgb,var(--text)_9%,transparent)] [@media(max-width:768px)]:[--lens-h:calc(var(--control-h)-var(--space-1))] [@media(max-width:768px)]:min-w-[var(--touch-target-header)] [@media(max-width:768px)]:h-[var(--touch-target-header)] [@media(max-width:768px)]:my-[calc((var(--lens-h)-var(--touch-target-header))/2)] [@media(max-width:768px)]:px-[var(--space-2)] [@media(max-width:768px)]:before:content-[''] [@media(max-width:768px)]:before:absolute [@media(max-width:768px)]:before:inset-0 [@media(max-width:768px)]:after:content-[''] [@media(max-width:768px)]:after:absolute [@media(max-width:768px)]:after:inset-x-0 [@media(max-width:768px)]:after:inset-y-[calc((var(--touch-target-header)-var(--lens-h))/2)] [@media(max-width:768px)]:after:[z-index:-1] [@media(max-width:768px)]:after:rounded-sm [@media(max-width:768px)]:after:pointer-events-none [@media(max-width:768px)]:after:[transition:background-color_var(--dur-fast)_var(--ease-out)] [@media(max-width:768px)_and_(hover:hover)]:[&:hover:not([aria-pressed='true'])]:after:[background:color-mix(in_srgb,var(--text)_5%,transparent)] [@media(max-width:768px)]:[&:active:not([aria-pressed='true'])]:after:[background:color-mix(in_srgb,var(--text)_9%,transparent)] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:w-[var(--touch-target-header)] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:h-[var(--touch-target-header)] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:p-0";
@@ -153,6 +155,8 @@ export function AppStarting() {
 }
 
 export interface AppHeaderProps {
+  /** saját GG-áttekintő */
+  gg: ReturnType<typeof useGgOverview>;
   settings: ReturnType<typeof useSettings>["settings"];
   resolvedTheme: ReturnType<typeof useSettings>["resolvedTheme"];
   auth: ReturnType<typeof useAccessState>["auth"];
@@ -236,6 +240,7 @@ export interface AppHeaderProps {
 
 /** The app's header and its More menus: what it draws comes from App, which owns all of it. */
 export function AppHeader({
+  gg,
   settings, resolvedTheme, auth, selectedMachineId, selectedMachine, snapshot, viewOnly, health, localFreshness, terminalPeek, note, drawerOpen, setDrawerOpen,
   toggleDrawerByButton, secondTapOfOpening, wideScreen, sidebarCollapsed, setSidebarCollapsed, peekToggleRef, peekToggleHandlers, openPalette, renameRequest,
   clearRenameRequest, closeTabRequest, clearCloseTabRequest, addPcTo, paneActionsRef, filesDocked, guideShown, drawerHead, picks, selectPane, selectedPane,
@@ -307,12 +312,12 @@ export function AppHeader({
           </button>
         </div>
         <HeaderNote note={herdrPrefixWaiting ? t("herdr prefix: press a key") : note} />
-        {stripInHeader && snapshot !== null && selectedPane !== null && selectedWorkspace !== null ? (
+        {gg.target !== null ? <GgOverviewTitle target={gg.target} /> : stripInHeader && snapshot !== null && selectedPane !== null && selectedWorkspace !== null ? (
           <div className={`header-tabs flex flex-auto self-stretch min-w-0 ${phoneTabRow ? "is-phone items-center gap-0 pr-0" : "items-stretch pr-[var(--space-4)]"}`}>
             <RenderBoundary resetKey={`${selectedMachineId}:${selectedPane.pane_id}`} fallback={(retry) => <RegionCrash message={t("This pane can't be shown.")} retry={retry} />}>
             <PanePressContext.Provider value={pressPane}>
               <TabStrip snapshot={snapshot} workspace={selectedWorkspace} selectedPane={selectedPane} onSelectPane={selectPane} picks={picks} splitDrag={!phoneTabRow} browserTabs={!phoneTabRow} phoneRow={phoneTabRow}
-                sheet={phoneTabRow ? tabSheet : null} onSheetClose={closeTabSheet} closable={auth?.role !== "watch"}
+                sheet={phoneTabRow ? tabSheet : null} onSheetClose={closeTabSheet} closable={auth?.role !== "watch"} overview={gg.tabOverview(selectPane, selectedPane.pane_id, selectedMachineId, selectedWorkspace.workspace_id)}
                 renameRequest={renameRequest?.machineId === selectedMachineId && renameRequest.paneId === selectedPane.pane_id ? renameRequest : null}
                 onRenameHandled={clearRenameRequest}
                 closeRequest={closeTabRequest?.machineId === selectedMachineId && closeTabRequest.paneId === selectedPane.pane_id ? closeTabRequest : null}
@@ -382,11 +387,11 @@ export function AppHeader({
           <><Brand /><span className="machine-context-name">{machineTitle(selectedMachine, selectedMachineId)}</span></>
         )}
         <div className="header-trailing">
-        {selectedPane && isSheetWidth && (
+        {selectedPane && gg.target === null && isSheetWidth && (
           <LensToggle view={view} peek={terminalPeek !== null} terminalAttach={terminalAttach}
             title={(label) => shortcutTitle(label, "toggle-view")} onToggle={() => actions.toggleView("header")} />
         )}
-        {selectedPane && !isSheetWidth && (
+        {selectedPane && gg.target === null && !isSheetWidth && (
           <div className="view-switch group/vs relative inline-grid grid-cols-2 gap-x-[var(--space-half)] flex-none h-[var(--bar-control-h)] p-[var(--space-half)] bg-[var(--switch-track-bg)] rounded-md [@media(max-width:768px)]:h-[var(--control-h)] [@media(max-width:768px)]:shadow-[inset_0_0_0_var(--hairline)_var(--divider)] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:grid-cols-[auto] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:grid-rows-2 [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:gap-y-[var(--space-half)] [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:h-auto [:root[data-fold-rail=right]_&,:root[data-fold-rail=left]_&]:w-[calc(var(--touch-target-header)+2*var(--space-half))]" data-view={view} role="group" aria-label={`${t("Chat")} / ${t("Terminal")}`}>
             <button type="button" className={`${LENS_OPTION_CLS} is-chat`} aria-pressed={view === "chat"} aria-label={t("Chat")} title={shortcutTitle(t("Chat transcript"), "toggle-view")}
               onPointerEnter={loadChatView} onFocus={loadChatView}
@@ -415,7 +420,7 @@ export function AppHeader({
             Agent Link
           </button>
         )}
-        {selectedPane && wideScreen && (
+        {selectedPane && wideScreen && gg.target === null && (
           <button type="button" className={`${HEADER_TEXT_BTN_CLS} header-files-button is-icon w-[var(--bar-control-h)] p-0 justify-center`} aria-label={t("Browse files")} title={t("Files")} aria-pressed={filesDocked ? filesBeside : undefined} onPointerEnter={preloadFiles} onFocus={preloadFiles} onClick={toggleFiles}>
             <FolderOpen aria-hidden="true" />
           </button>

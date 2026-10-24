@@ -42,6 +42,8 @@ import type { alertsBell } from "./alertsBell.ts";
 
 /** What App's actions read: App owns every one of them, and the hook only builds the actions over them. */
 export interface AppActionInputs {
+  /** saját GG-áttekintő: a pane-léptetés az Áttekintés-tabot is érinti; true, ha ő kezelte */
+  stepPane?: (panes: ReturnType<typeof rosterPanes>, direction: -1 | 1) => boolean;
   selectPane: ReturnType<typeof useSelectPane>["selectPane"];
   snapshotRef: { readonly current: SessionSnapshot | null };
   selectedPaneId: string | null;
@@ -111,6 +113,7 @@ export interface AppActionInputs {
 
 /** The app's actions (keys, palette, menus, the sidebar) over App's state, built once per change of what they read. */
 export function useAppActions({
+  stepPane,
   selectPane, snapshotRef, selectedPaneId, selectedMachineId, selectedPane, reorderCoordinator, load, afterTabCreate, settings, updateSettings, resolvedTheme, setView, view,
   terminalPeek, endPeek, setDrawerOpen, setSidebarCollapsed, openSidebarFilter, paneControls, paneActionsRef, setNewSessionMachineId, setNewTab, setNewSessionOpen,
   setSessionHistory, setWorktreeFor, tabStripMounted, appLayout, requestRename, requestCloseTab, selectionRef, movingPanes, selectTarget, selectTargetRef, picks,
@@ -158,6 +161,7 @@ export function useAppActions({
       selectAdjacentPane: (direction) => {
         const panes = rosterPanes(snapshotRef.current?.panes ?? [], selectedPaneId);
         if (panes.length === 0) return;
+        if (stepPane?.(panes, direction)) return;
         const index = panes.findIndex((pane) => pane.pane_id === selectedPaneId);
         const next = panes[(index + direction + panes.length) % panes.length];
         if (next) selectPane(next.pane_id);
@@ -361,7 +365,7 @@ export function useAppActions({
       renameTabOf: auth?.role === "watch" || guideShown ? null : askTabOf(requestRename),
       closeTabOf: auth?.role === "watch" || guideShown ? null : askTabOf(requestCloseTab),
     }),
-    [closeOffered, tabCloseOffered, requestCloseTab, requestRename, auth?.role, guideShown, revealFiles, canReopenPanel, reopenClosedPanel, selectPane, selectTarget, closeFapIfOpen, selectedPaneId, selectedPane?.own_tab, selectedMachineId, appLayout, reorderCoordinator, tabStripMounted, setView, view, terminalPeek, endPeek, updateSettings, resolvedTheme, canSignOut, lock, bell.run, enableNotifications, load, afterTabCreate, layoutRefused, moveRefused, lenses, openSidebarFilter, selectedSearchable, requestSearch, split, soloSlot, settings.webLinks, settings.sidebarBackgroundWorkspaces, openWebPage],
+    [stepPane, closeOffered, tabCloseOffered, requestCloseTab, requestRename, auth?.role, guideShown, revealFiles, canReopenPanel, reopenClosedPanel, selectPane, selectTarget, closeFapIfOpen, selectedPaneId, selectedPane?.own_tab, selectedMachineId, appLayout, reorderCoordinator, tabStripMounted, setView, view, terminalPeek, endPeek, updateSettings, resolvedTheme, canSignOut, lock, bell.run, enableNotifications, load, afterTabCreate, layoutRefused, moveRefused, lenses, openSidebarFilter, selectedSearchable, requestSearch, split, soloSlot, settings.webLinks, settings.sidebarBackgroundWorkspaces, openWebPage],
   );
   return actions;
 }

@@ -47,6 +47,8 @@ import { deviceRoutes } from "./device-routes.ts";
 import { runtimeRoutes, updateRoutes } from "./runtime-routes.ts";
 import { moveSuggestionRoutes } from "./move-suggestion-routes.ts";
 import { serviceRoutes, usageRoutes } from "./service-routes.ts";
+import type { GgOverviewService } from "../services/gg/gg-overview.ts";
+import { ggRoutes } from "../services/gg/gg-routes.ts";
 import { healthRoutes } from "./health-routes.ts";
 import { localRoutes } from "./local-routes.ts";
 import { askedRoutes } from "./asked-routes.ts";
@@ -109,6 +111,8 @@ export interface RequestServices {
   readonly systemSampler: SystemSampler | null;
   /** the state folder's fonts/, served to every device that may read this PC (apps/host/services/user-fonts.ts) */
   readonly fontsDir: string;
+  /** Saját GG-kiegészítés (server/gg-overview.ts). */
+  readonly ggOverview: GgOverviewService;
   readonly voice: VoiceService;
   readonly browserSnapshot: <S extends SessionSnapshot>(snapshot: S) => S;
   readonly core: ReturnType<typeof createCore>;
@@ -165,7 +169,7 @@ export interface ServerContext {
 
 /** the route groups in the order handleRequest asks them */
 const ROUTE_GROUPS: readonly ((route: RouteRequest) => RouteAnswer | Promise<RouteAnswer>)[] = [
-  pcRoutes, deviceRoutes, updateRoutes, accountRoutes, serviceRoutes, usageRoutes, notifyRoutes, healthRoutes, runtimeRoutes, moveSuggestionRoutes,
+  pcRoutes, deviceRoutes, updateRoutes, accountRoutes, serviceRoutes, ggRoutes, usageRoutes, notifyRoutes, healthRoutes, runtimeRoutes, moveSuggestionRoutes,
   localRoutes, askedRoutes,
 ];
 
