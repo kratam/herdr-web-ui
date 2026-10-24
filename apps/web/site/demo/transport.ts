@@ -37,6 +37,8 @@ class DemoEventSource extends EventTarget {
     }, 30);
   }
   if (path === "/api/gg/overview") return json({ tasks: [], decisions: [], repositories: [], source: { observed_at: null, error: "A demó nem kapcsolódik GG-feladatsorhoz." } });
+  if (path === "/api/gg/work") return error("gg_unsupported", "A demó nem kapcsolódik GG-feladatsorhoz.", 409);
+  if (path === "/api/gg/host-loads") return json({ hosts: [] }, 200, { "cache-control": "no-store" });
   close(): void { this.readyState = 2; sseListeners.delete(this.listener); }
 }
 window.EventSource = function (url: string | URL, init?: EventSourceInit) {

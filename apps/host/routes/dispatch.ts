@@ -33,6 +33,8 @@ import type { accountRowsFor } from "../account/account-row-source.ts";
 import type { RelayService } from "../relay/service.ts";
 import type { SystemSampler } from "../services/system-stats.ts";
 import type { UsageAccountList } from "../services/usage/usage-account-list.ts";
+import type { GgHostLoads } from "../services/gg/gg-host-load.ts";
+import type { GgWorkService } from "../services/gg/gg-work.ts";
 import type { PeerUsageSync } from "../services/usage/usage-peer.ts";
 import type { JoinNotices } from "../services/access/join-notices.ts";
 import type { PiSessionReader } from "../agents/pi/pi-session-metadata.ts";
@@ -113,6 +115,8 @@ export interface RequestServices {
   readonly fontsDir: string;
   /** Saját GG-kiegészítés (server/gg-overview.ts). */
   readonly ggOverview: GgOverviewService;
+  readonly ggWork: GgWorkService;
+  readonly ggLoads: GgHostLoads;
   readonly voice: VoiceService;
   readonly browserSnapshot: <S extends SessionSnapshot>(snapshot: S) => S;
   readonly core: ReturnType<typeof createCore>;
