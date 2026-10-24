@@ -283,7 +283,7 @@ const SHORTCUT_ACTIONS: Partial<Record<ShortcutId, TelemetryAction>> = {
 
 const SETTINGS_MENU_EVENT = "ovis:open-settings";
 
-export function useShortcuts(actions: AppActions, enabled: boolean, paneNavigation?: RefObject<((direction: -1 | 1) => void) | null>): void {
+export function useShortcuts(actions: AppActions, enabled: boolean, paneNavigation?: RefObject<((direction: -1 | 1) => void) | null>, allowed?: (shortcut: ShortcutId) => boolean): void {
   const { settings } = useSettings();
   useEffect(() => {
     if (!enabled) return;
@@ -301,6 +301,7 @@ export function useShortcuts(actions: AppActions, enabled: boolean, paneNavigati
         return;
       }
       if (keepsKeyForText(event, shortcut)) return;
+      if (allowed && !allowed(shortcut)) return;
       const closeStep = shortcut === "close-pane" || shortcut === "close-tab" ? closePaneKeyStep(event, modalOpenBesides(null)) : null;
       if (closeStep === "pass") return;
       event.preventDefault();
@@ -393,5 +394,5 @@ export function useShortcuts(actions: AppActions, enabled: boolean, paneNavigati
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener(SETTINGS_MENU_EVENT, onSettingsMenu);
     };
-  }, [actions, enabled, settings.shortcutOverrides, paneNavigation]);
+  }, [actions, enabled, settings.shortcutOverrides, paneNavigation, allowed]);
 }
