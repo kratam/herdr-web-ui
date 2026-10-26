@@ -522,7 +522,13 @@ export function TabStrip({ snapshot, workspace, selectedPane, onSelectPane, pick
   };
 
   const focusTab = (tabId: string): void => {
-    window.requestAnimationFrame(() => strip.current?.querySelector<HTMLElement>(`[role="tab"][data-tab-id="${CSS.escape(tabId)}"]`)?.focus());
+    const previousFocus = document.activeElement;
+    window.requestAnimationFrame(() => {
+      // A késői tabzárás nem veheti vissza a közben máshová helyezett fókuszt.
+      if (document.activeElement !== previousFocus) return;
+      if (latest.current.machineId !== machineId || latest.current.workspaceId !== workspace.workspace_id) return;
+      strip.current?.querySelector<HTMLElement>(`[role="tab"][data-tab-id="${CSS.escape(tabId)}"]`)?.focus();
+    });
   };
 
   // an empty name is not sent: herdr would keep it, and its own tab row would show nothing
