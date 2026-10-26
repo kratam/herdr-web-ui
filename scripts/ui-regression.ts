@@ -773,6 +773,18 @@ async function uiMainA(s: UiSetup, a: UiDesktopPage) {
     console.log("PASS pending IME commit precedes Shift+Enter without duplicate text");
     // a pane shortcut switches panes and types nothing: xterm used to send ESC[1;6B / ESC[1;6A too
     const selectedTitle = () => page.locator(".pane-item.is-selected .pane-select").getAttribute("title");
+    const selectPaneView = async (paneId: string) => {
+      await selectPaneView(paneId);
+      // A workspace-sor az utolsó nézetét állítja vissza; áttekintőből a natív tab visz a pane-re.
+      if (await page.locator(".gg-overview").isVisible()) {
+        const pane = (await sessionSnapshot()).panes.find((entry) => entry.pane_id === paneId);
+        assert.ok(pane, "the test pane is still registered");
+        await page.locator(`.tab-strip-tab[data-tab-id="${pane.tab_id}"]`).click();
+      }
+      await page.locator(`.pane-frame.is-current[data-layout-pane="${paneId}"]`).waitFor();
+    };
+    // A helyi virtuális Áttekintés tab is szabályos szomszéd, megtartott háttér-pane-nel.
+    const leftPaneView = async () => await page.locator(".gg-overview").isVisible() || !(await selectedTitle())?.startsWith(`${paneA} —`);
     // A pane just picked shows the lens of the pane before it for a moment, and the message box
     // of that lens can take the focus back: the key waits until the terminal still has it two frames on.
     const focusTerminal = () => until(async () => {
@@ -780,32 +792,34 @@ async function uiMainA(s: UiSetup, a: UiDesktopPage) {
       return page.evaluate(() => new Promise<boolean>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() =>
         resolve(document.activeElement?.classList.contains("xterm-helper-textarea") ?? false)))));
     }, "the terminal holds the focus");
+    const returnToFirstPane = async () => {
+      await selectPaneView(paneA);
+      await until(async () => (await selectedTitle())?.startsWith(`${paneA} —`) === true, "back on the first pane");
+    };
     for (const key of ["ControlOrMeta+Shift+ArrowDown", "ControlOrMeta+Shift+ArrowUp"]) {
       await focusTerminal();
       const beforeSwitch = inputs.length;
       await page.keyboard.press(key);
-      await until(async () => !(await selectedTitle())?.startsWith(`${paneA} —`), `${key} leaves the pane`);
+      await until(leftPaneView, `${key} leaves the pane view for an adjacent tab`);
       await page.waitForTimeout(NO_SEND_WAIT_MS); // fixed wait: the shortcut may reach no pane
       assert.deepEqual(inputs.slice(beforeSwitch), [], `${key} must not reach a pane`);
-      await page.locator(`.pane-select[title^="${paneA} —"]`).click();
-      await until(async () => (await selectedTitle())?.startsWith(`${paneA} —`) === true, "back on the first pane");
+      await returnToFirstPane();
     }
     await page.locator(".view-switch").getByRole("button", { name: "Chat", exact: true }).click();
     await composer.waitFor();
     await composer.focus();
     await page.keyboard.press("ControlOrMeta+Shift+ArrowDown");
-    await until(async () => !(await selectedTitle())?.startsWith(`${paneA} —`), "the empty message box leaves the pane");
-    await page.locator(`.pane-select[title^="${paneA} —"]`).click();
-    await until(async () => (await selectedTitle())?.startsWith(`${paneA} —`) === true, "back on the first pane");
+    await until(leftPaneView, "the empty message box leaves the pane view");
+    await returnToFirstPane();
     await composer.fill("draft");
     await page.keyboard.press("ControlOrMeta+Shift+ArrowUp");
     await page.waitForTimeout(NO_SEND_WAIT_MS); // fixed wait: the shortcut may not switch pane while the draft has text that way
     assert.ok((await selectedTitle())?.startsWith(`${paneA} —`), "a draft keeps Mod+Shift+arrows while they select text");
+    assert.equal(await page.locator(".gg-overview").isVisible(), false, "a draft keeps the pane view in front");
     assert.deepEqual(await composer.evaluate((node: HTMLTextAreaElement) => [node.selectionStart, node.selectionEnd]), [0, 5], "up selected the draft");
     await page.keyboard.press("ControlOrMeta+Shift+ArrowUp");
-    await until(async () => !(await selectedTitle())?.startsWith(`${paneA} —`), "a draft selected to its start lets the pane shortcut go");
-    await page.locator(`.pane-select[title^="${paneA} —"]`).click();
-    await until(async () => (await selectedTitle())?.startsWith(`${paneA} —`) === true, "back on the first pane");
+    await until(leftPaneView, "a draft selected to its start lets the pane shortcut go");
+    await returnToFirstPane();
   }
 }
 

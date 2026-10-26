@@ -765,6 +765,7 @@ export function TabStrip({ snapshot, workspace, selectedPane, onSelectPane, pick
           const dropAfter = reorder.drag?.boundary === index + 1 && !drawnNext(index);
           return (
             <div
+              data-reorder-tab={tab.tab_id}
               className={cn(
                 "tab-strip-item relative flex",
                 own.length > 1 && "has-panes",

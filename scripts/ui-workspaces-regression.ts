@@ -327,7 +327,8 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
       "tab labels stay in the terminal tab strip");
     const strip = page.locator(".tab-strip");
     await strip.waitFor();
-    assert.deepEqual(await strip.getByRole("tab").allTextContents(), ["Tab 1", "second"]);
+    assert.deepEqual(await strip.locator('[role="tab"][data-tab-id]').allTextContents(), ["Tab 1", "second"]);
+    assert.equal(await strip.getByRole("tab").first().textContent(), "Áttekintés");
     assert.equal(await strip.getByRole("tab", { selected: true }).textContent(), "second");
     assert.equal(await strip.locator(".tab-strip-panes").count(), 0, "tab chevrons are removed");
     assert.equal(await strip.locator(".tab-strip-close:visible").count(), 1, "only the open tab shows its close at rest");
@@ -417,11 +418,11 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
     const terminalTabId = (await sessionSnapshot()).panes.find((pane) => pane.pane_id === terminalTab.pane_id)?.tab_id;
     assert.ok(terminalTabId, "herdr has the shell tab's pane");
     await until(async () => await strip.getByRole("tab", { selected: true }).getAttribute("data-tab-id") === terminalTabId, "the strip selects herdr's shell tab");
-    assert.equal(await strip.getByRole("tab").count(), 3, "the strip lists the shell tab");
+    assert.equal(await strip.locator('[role="tab"][data-tab-id]').count(), 3, "the strip lists the shell tab");
     await strip.getByRole("tab", { name: "Tab 1", exact: true }).click();
     await until(async () => (await page.locator(`.pane-select[title^="${created.pane_id} —"]`).getAttribute("aria-current")) === "true", "the first tab opens its pane again");
     await herdrRpc("tab.close", { tab_id: terminalTabId });
-    await until(async () => (await strip.getByRole("tab").count()) === 2, "the shell tab is gone from the strip");
+    await until(async () => (await strip.locator('[role="tab"][data-tab-id]').count()) === 2, "the shell tab is gone from the strip");
     console.log("PASS the strip's + opens a shell tab at once, with no dialog");
 
     // A tab is renamed and closed from the strip, as herdr's prefix+shift+t and prefix+shift+x.
@@ -432,7 +433,7 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
     await tabName.fill("  first  ");
     await page.keyboard.press("Enter");
     await until(async () => (await tabsInHerdr()).join() === "first,second", "herdr has the tab's new name, trimmed");
-    assert.deepEqual(await strip.getByRole("tab").allTextContents(), ["first", "second"]);
+    assert.deepEqual(await strip.locator('[role="tab"][data-tab-id]').allTextContents(), ["first", "second"]);
     assert.equal(await workspaceGroup(created.workspace_id).locator(".workspace-name").textContent(), "ovis-test-browser-created",
       "renaming a tab leaves the workspace name unchanged");
     await until(async () => await strip.getByRole("tab", { name: "first", exact: true }).evaluate((tab) => tab === document.activeElement), "the renamed tab has the focus back");
@@ -449,7 +450,7 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
     assert.equal(await tabName.count(), 1, "a blank name keeps the field open");
     await page.keyboard.press("Escape");
     await tabName.waitFor({ state: "detached" });
-    assert.deepEqual(await strip.getByRole("tab").allTextContents(), ["first", "second"]);
+    assert.deepEqual(await strip.locator('[role="tab"][data-tab-id]').allTextContents(), ["first", "second"]);
     assert.equal((await tabsInHerdr()).join(), "first,second");
     await strip.getByRole("tab", { name: "second", exact: true }).click({ button: "right" });
     const tabMenu = page.getByRole("menu", { name: "second", exact: true });
@@ -561,7 +562,7 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
     await page.keyboard.press("ArrowRight");
     await until(async () => await strip.getByRole("tab", { name: "build", exact: true }).evaluate((tab) => tab === document.activeElement), "the arrow moved the focus to the other tab");
     await page.keyboard.press("Delete");
-    await until(async () => await strip.getByRole("tab").count() === 1, "the native strip keeps its last tab");
+    await until(async () => await strip.locator('[role="tab"][data-tab-id]').count() === 1, "the native strip keeps its last tab");
     await until(async () => (await tabsInHerdr()).join() === "first", "herdr closed the tab and kept the other");
     assert.equal(await page.locator(`.pane-select[title^="${created.pane_id} —"]`).getAttribute("aria-current"), "true", "the open pane stays");
     await until(async () => await strip.getByRole("tab", { name: "first", exact: true }).evaluate((tab) => tab === document.activeElement), "the surviving tab receives focus");

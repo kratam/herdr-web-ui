@@ -2,12 +2,17 @@
 import { jsonResponse, setRequestRoute } from "../../platform/http.ts";
 import { NO_ROUTE, type RouteAnswer, type RouteRequest } from "../../routes/route-request.ts";
 import { handleGgOverviewRequest } from "./gg-overview.ts";
+import { handleGgDecisionRequest } from "./gg-decision-routes.ts";
 
 export function ggRoutes(route: RouteRequest): RouteAnswer | Promise<RouteAnswer> {
   const { request, pathname, ctx, readOnly, bridgeAuthorized } = route;
-  const { ggOverview, ggWork, ggLoads } = ctx.services;
+  const { ggOverview, ggWork, ggLoads, ggDecisions, ggDiscussion } = ctx.services;
   const { machines } = ctx.services.core;
   if (pathname === "/api/gg/overview") { setRequestRoute(pathname); ctx.timeout(request, 60); return handleGgOverviewRequest(request, ggOverview, !readOnly && !bridgeAuthorized, feed => ggWork.decorate(feed)); }
+  if (pathname.startsWith("/api/gg/decisions/")) {
+    setRequestRoute("/api/gg/decisions/:id"); ctx.timeout(request, 120);
+    return handleGgDecisionRequest(request, !readOnly && !bridgeAuthorized, ggDecisions, ggDiscussion, ggOverview);
+  }
   if (pathname === "/api/gg/work") return (async () => {
     setRequestRoute(pathname);
     if (readOnly || bridgeAuthorized) return jsonResponse({ error: { code: "read_only", message: "Interaktív helyi hozzáférés szükséges." } }, 403);

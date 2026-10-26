@@ -27,6 +27,8 @@ import type { KeyPair } from "../../../packages/crypto/vendor/paseo-e2ee/e2ee.ts
 import type { StateFolderHold } from "../platform/state-folder.ts";
 import type { GgOverviewService } from "../services/gg/gg-overview.ts";
 import type { GgWorkService } from "../services/gg/gg-work.ts";
+import type { GgDecisionService } from "../services/gg/gg-decisions.ts";
+import type { GgDiscussionService } from "../services/gg/gg-discussion.ts";
 
 export type ServerOptions = {
   profile?: "machine";
@@ -86,6 +88,8 @@ export type ServerOptions = {
   /** Saját GG-kiegészítés; a teszt a titok nélküli olvasót adja be. */
   ggOverview?: GgOverviewService;
   ggWork?: GgWorkService;
+  ggDecisions?: GgDecisionService;
+  ggDiscussion?: GgDiscussionService;
   /** Tests supply an isolated proxy service, never a user's configured instance. */
   cliProxy?: CLIProxyService;
   /** Tests use a disposable credential home and stand-in CLI binaries. */
