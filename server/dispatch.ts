@@ -82,6 +82,9 @@ import type { UsageAccountList } from "./usage-account-list.ts";
 import { handleGgOverviewRequest, type GgOverviewService } from "./gg-overview.ts";
 import type { GgHostLoads } from "./gg-host-load.ts";
 import type { GgWorkService } from "./gg-work.ts";
+import type { GgDecisionService } from "./gg-decisions.ts";
+import type { GgDiscussionService } from "./gg-discussion.ts";
+import { handleGgDecisionRequest } from "./gg-decision-routes.ts";
 import type { PeerUsageSync } from "./usage-peer.ts";
 import { handleVoiceRequest } from "./voice.ts";
 import { handleMemoryRequest } from "./memory/routes.ts";
@@ -164,6 +167,8 @@ export interface RequestServices {
   readonly ggOverview: GgOverviewService;
   readonly ggWork: GgWorkService;
   readonly ggLoads: GgHostLoads;
+  readonly ggDecisions: GgDecisionService;
+  readonly ggDiscussion: GgDiscussionService;
   readonly voice: VoiceService;
   /** Settings → Memory's notes for agents (server/memory/store.ts) */
   readonly memory: MemoryStore;
@@ -239,7 +244,7 @@ function agentModelsHandler(detector: AgentDetector): ReturnType<typeof createAg
 }
 
 export async function handleRequest(request: Request, ctx: ServerContext): Promise<Response | undefined> {
-  const { options, hostname, token, bridgeToken, bootId, devices, preferences, herdrSidebar, identityOf, serveOnly, portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, acp, cliProxyRoutes, usageLogin, usage, ggOverview, ggWork, ggLoads, voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartupResult, portalStartup } = ctx.services;
+  const { options, hostname, token, bridgeToken, bootId, devices, preferences, herdrSidebar, identityOf, serveOnly, portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, acp, cliProxyRoutes, usageLogin, usage, ggOverview, ggWork, ggLoads, ggDecisions, ggDiscussion, voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartupResult, portalStartup } = ctx.services;
   const { sidecar, serialize, settleAfterTyping, personTyped, push, alertWebhook, logPushError, omo, gjc, claudeAgents, opencodeAgents, taskAgents, plans, clientSnapshot, machines, broadcastAll, collector, queueFirstMessage, askFirstMessage } = core;
   return requestLog.handle(request, async (headers) => {
   if (options.profile === "machine") wordHerdrFailures(machineFailure, machineLayoutReason);
@@ -806,6 +811,10 @@ export async function handleRequest(request: Request, ctx: ServerContext): Promi
   if (pathname === "/api/system") { setRequestRoute(pathname); return handleSystemRequest(request, ctx.services.systemSampler); }
   if (pathname === USER_FONTS_PATH || pathname.startsWith(`${USER_FONTS_PATH}/`)) return handleUserFontsRequest(request, pathname, ctx.services.fontsDir, url.search);
   if (pathname === "/api/gg/overview") { setRequestRoute(pathname); ctx.timeout(request, 60); return handleGgOverviewRequest(request, ggOverview, !readOnly && !bridgeAuthorized, feed => ggWork.decorate(feed)); }
+  if (pathname.startsWith("/api/gg/decisions/")) {
+    setRequestRoute("/api/gg/decisions/:id"); ctx.timeout(request, 120);
+    return handleGgDecisionRequest(request, !readOnly && !bridgeAuthorized, ggDecisions, ggDiscussion, ggOverview);
+  }
   if (pathname === "/api/gg/work") {
     setRequestRoute(pathname);
     if (readOnly || bridgeAuthorized) return jsonResponse({ error: { code: "read_only", message: "Interaktív helyi hozzáférés szükséges." } }, 403);
