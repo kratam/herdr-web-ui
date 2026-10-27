@@ -13,6 +13,7 @@ import { GgDecisionService } from "./services/gg/gg-decisions.ts";
 import type { GgDiscussionService } from "./services/gg/gg-discussion.ts";
 import { discussionRuntime } from "./services/gg/gg-discussion-runtime.ts";
 import { createCore, type SocketData } from "./core/index.ts";
+import { GgAssessmentService } from "./services/gg/gg-assessments.ts";
 import { ClientConnectionLog } from "./routes/client-connection-log.ts";
 import { RequestLog } from "./routes/request-log.ts";
 import { RelayReceiptIds } from "./services/machines/machine-relay.ts";
@@ -524,7 +525,7 @@ export function createServer(
       catch (error) { console.warn("Could not restore the signed-in account to Ovis", error instanceof Error ? error.message : String(error)); }
   const ggWork = options.ggWork ?? new GgWorkService(new GgAttentionStore(options.stateDir ?? defaultStateDir()));
   const ggLoads = new GgHostLoads(async id => { if (!machines) throw Error("no_machines"); return machines.ggHostLoad(id); });
-  const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots });
+  const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots, assessments: (() => { const service = new GgAssessmentService(); return () => service.read(); })() });
     }
   });
   const voice = options.voice ?? new VoiceService({ stateDir, env: process.env, fetch });
