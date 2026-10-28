@@ -4,7 +4,7 @@
 import { platform } from "node:os";
 import type { OwnJoin, WaitingDevice } from "./plugin-link.ts";
 import { discardTyped } from "../../scripts/libc.ts";
-import { HTTPS_PORT_VARIABLE, HTTPS_PORTS, httpsPorts, parseTailscale, parseTailscaleIp, parseTailscaleOwner, readTailscale, tailscaleBinary } from "../host/services/access/tailscale.ts";
+import { HTTPS_PORT_VARIABLE, HTTPS_PORTS, httpsPorts, parseTailscale, parseTailscaleIp, parseTailscaleOwner, readTailscale, tailscaleBinary, tailscaleCommand } from "../host/services/access/tailscale.ts";
 import { desktopListenerIsCurrent, env, host, machineProfile, origin, port } from "./plugin-context.ts";
 import { health, notRunning, serverFetch, serverOrigin } from "./plugin-server.ts";
 
@@ -262,7 +262,7 @@ export async function phone(): Promise<number> {
     }
     say(`Publishing the app to your tailnet: ${access.serve_command}`);
     const [, ...args] = access.serve_command.split(" ");
-    const serve = Bun.spawn([binary, ...args.slice(0, 1), "--yes", ...args.slice(1)], { windowsHide: true, stdin: "ignore", stdout: "inherit", stderr: "inherit" });
+    const serve = Bun.spawn(tailscaleCommand(binary, [...args.slice(0, 1), "--yes", ...args.slice(1)]), { windowsHide: true, stdin: "ignore", stdout: "inherit", stderr: "inherit" });
     const timer = setTimeout(() => serve.kill(), SERVE_TIMEOUT_MS);
     const code = await serve.exited;
     clearTimeout(timer);

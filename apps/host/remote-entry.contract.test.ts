@@ -29,7 +29,11 @@ async function remoteBridge(root: string, session: string, env: Record<string, s
   const bridges = join(home, ".ovis", "bridges");
   mkdirSync(bridges, { recursive: true, mode: 0o700 });
   for (const folder of [home, join(home, ".ovis"), bridges]) chmodSync(folder, 0o700);
-  const full = { PATH: "/usr/bin:/bin", HOME: home, XDG_CONFIG_HOME: xdg, XDG_STATE_HOME: join(root, "state"), HERDR_REMOTE_SESSION: session, HERDR_REMOTE_START_NEW: "1", OVIS_HERDR_BIN: herdr!, ...env };
+  const serviceBin = join(root, "service bin");
+  mkdirSync(serviceBin, { recursive: true });
+  // A teszt ne indítsa el a gép Tailscale.app-ját, ha a szűk PATH-on nincs CLI.
+  writeFileSync(join(serviceBin, "tailscale"), "#!/bin/sh\nprintf '%s\\n' '{\"BackendState\":\"Stopped\"}'\n", { mode: 0o755 });
+  const full = { PATH: `${serviceBin}:/usr/bin:/bin`, HOME: home, XDG_CONFIG_HOME: xdg, XDG_STATE_HOME: join(root, "state"), HERDR_REMOTE_SESSION: session, HERDR_REMOTE_START_NEW: "1", OVIS_HERDR_BIN: herdr!, ...env };
   const socket = join(xdg, "herdr/sessions", session, "herdr.sock");
   const path = join(bridges, createHash("sha256").update(socket).digest("hex") + ".json");
   const watcher = watch(bridges);
