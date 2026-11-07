@@ -328,7 +328,7 @@ export async function uiWorkspacesFlow(m: UiShared, s: UiSetup, a: UiDesktopPage
     const strip = page.locator(".tab-strip");
     await strip.waitFor();
     assert.deepEqual(await strip.locator('[role="tab"][data-tab-id]').allTextContents(), ["Tab 1", "second"]);
-    assert.equal(await strip.getByRole("tab").first().textContent(), "Áttekintés");
+    assert.equal(await strip.getByRole("tab").first().getAttribute("aria-label"), "Áttekintés");
     assert.equal(await strip.getByRole("tab", { selected: true }).textContent(), "second");
     assert.equal(await strip.locator(".tab-strip-panes").count(), 0, "tab chevrons are removed");
     assert.equal(await strip.locator(".tab-strip-close:visible").count(), 1, "only the open tab shows its close at rest");

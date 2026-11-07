@@ -312,7 +312,7 @@ export function AppHeader({
           </button>
         </div>
         <HeaderNote note={herdrPrefixWaiting ? t("herdr prefix: press a key") : note} />
-        {gg.target !== null ? <GgOverviewTitle target={gg.target} /> : stripInHeader && snapshot !== null && selectedPane !== null && selectedWorkspace !== null ? (
+        {gg.target !== null ? <GgOverviewTitle target={gg.target} tabs={tabsInHeader && selectedWorkspace && !guideShown ? { label: t("Tabs of {workspace}", { workspace: selectedWorkspace.label }), open: tabSheet !== null, toggle: toggleTabSheet } : undefined} /> : stripInHeader && snapshot !== null && selectedPane !== null && selectedWorkspace !== null ? (
           <div className={`header-tabs flex flex-auto self-stretch min-w-0 ${phoneTabRow ? "is-phone items-center gap-0 pr-0" : "items-stretch pr-[var(--space-4)]"}`}>
             <RenderBoundary resetKey={`${selectedMachineId}:${selectedPane.pane_id}`} fallback={(retry) => <RegionCrash message={t("This pane can't be shown.")} retry={retry} />}>
             <PanePressContext.Provider value={pressPane}>
