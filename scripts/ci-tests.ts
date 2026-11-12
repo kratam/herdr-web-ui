@@ -33,7 +33,12 @@ const timings = readTestTimings();
 const shard = process.env[suite === "integration" ? "INTEGRATION_SHARD" : "UNIT_SHARD"]?.trim();
 delete process.env["INTEGRATION_SHARD"];
 delete process.env["UNIT_SHARD"];
-const selected = suiteTestFiles(testFiles(process.cwd()), suite, { timings, shard });
+// GG-fork: az upstream release-tesztje és a hosted_only-olvasásokat tételesen felsoroló light-runner teszt
+// a fork saját CI-változásain (fork output, browser-fork job) elbukik, a forkon pedig nincs upstream
+// release. Csak az upstream repó CI-ja futtatja őket.
+const FORK_SKIPPED = new Set(["scripts/release-ci-reuse.test.ts", "scripts/light-runner-workflow.test.ts"]);
+const forkSkipped = (file: string) => FORK_SKIPPED.has(file) && process.env["GITHUB_REPOSITORY"] !== "devswha/herdr-web-ui";
+const selected = suiteTestFiles(testFiles(process.cwd()).filter((file) => !forkSkipped(file)), suite, { timings, shard });
 if (!selected.length) throw new Error(`No ${suite} tests found`);
 const herdr = process.env["OVIS_HERDR_BIN"] || "herdr";
 if (suite === "integration" && !Bun.which(herdr)) {
