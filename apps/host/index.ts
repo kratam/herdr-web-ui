@@ -6,7 +6,6 @@ import { ProfileFolderError, profileFolderRefusal } from "./platform/profile-mar
 import { holdForLife, OwnerGuardBusy } from "./platform/owner-guard.ts";
 import { fleetPreview } from "./platform/preview.ts";
 import { GgOverviewService, liveRepositoryRoots } from "./services/gg/gg-overview.ts";
-import { GgHostLoads } from "./services/gg/gg-host-load.ts";
 import { GgAttentionStore } from "./services/gg/gg-attention.ts";
 import { GgWorkService } from "./services/gg/gg-work.ts";
 import { GgDecisionService } from "./services/gg/gg-decisions.ts";
@@ -524,7 +523,6 @@ export function createServer(
       try { usageAccounts.restore(account); }
       catch (error) { console.warn("Could not restore the signed-in account to Ovis", error instanceof Error ? error.message : String(error)); }
   const ggWork = options.ggWork ?? new GgWorkService(new GgAttentionStore(options.stateDir ?? defaultStateDir()));
-  const ggLoads = new GgHostLoads(async id => { if (!machines) throw Error("no_machines"); return machines.ggHostLoad(id); });
   const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots, assessments: (() => { const service = new GgAssessmentService(); return () => service.read(); })() });
     }
   });
@@ -783,7 +781,7 @@ export function createServer(
       ...(options.herdrCoreInstaller ? { installer: options.herdrCoreInstaller } : {}),
       ...(options.herdrImport ? { importFrom: options.herdrImport } : {}),
     }) : null,
-    options, relay: ovisRelay, relayReceiptIds: new RelayReceiptIds(), dispatch: handleRequest, hostname, token, windowSecret, bridgeToken, bootId, devices, joins, accountMailbox, accountHolds, accountRows, preferences, herdrSidebar, identityOf, serveOnly, tailnetNodes, whoisNode: (address: string) => tailnet.node(address), portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, cliProxyRoutes, usageLogin, usage, ggOverview, ggWork, ggLoads, ggDecisions, ggDiscussion, usageAccounts, peerUsageSync, systemSampler, fontsDir: join(stateDir, "fonts"), voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartup,
+    options, relay: ovisRelay, relayReceiptIds: new RelayReceiptIds(), dispatch: handleRequest, hostname, token, windowSecret, bridgeToken, bootId, devices, joins, accountMailbox, accountHolds, accountRows, preferences, herdrSidebar, identityOf, serveOnly, tailnetNodes, whoisNode: (address: string) => tailnet.node(address), portalGuards, shellAgents, agentDetector, agentOffered, agentInstaller, openCodeState, approvals, cliProxyRoutes, usageLogin, usage, ggOverview, ggWork, ggDecisions, ggDiscussion, usageAccounts, peerUsageSync, systemSampler, fontsDir: join(stateDir, "fonts"), voice, browserSnapshot, core, seen, piReader, orderSequence, clientConnectionLog, requestLog, portalStartup,
     accountMove,
     bridgeChannel: channelKey !== undefined,
     get localConfirms() { return devices.accountPolicyActive() ? localConfirms : undefined; },

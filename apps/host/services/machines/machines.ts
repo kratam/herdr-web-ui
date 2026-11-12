@@ -25,7 +25,6 @@ import { holdsDocument, readStateDocument, setAsideDamaged } from "../../platfor
 import { AgentChanges } from "../../panes/agent-changes.ts";
 import { type RemoteHost } from "./remote-host.ts";
 import { discard, readCappedJson, REMOTE_LIMITS } from "../../platform/remote-json.ts";
-import { GG_HOST_LOAD_SCRIPT, parseGgHostLoad } from "../gg/gg-host-load.ts";
 import { SshConnection } from "./ssh.ts";
 import { SERVER_ID_PATTERN, isWssOrigin, type RelayOffer } from "../../../../packages/mux/relay-offer.ts";
 import { TailnetPcError, TailnetPcs, type TailnetPcsOptions } from "./tailnet-pcs.ts";
@@ -751,15 +750,6 @@ export class MachineManager {
   }
   /** a PC the own window opened (openAccountPc): only that window drives it, and only that window is shown it */
   ownWindowDrives(id: string): boolean { return this.machines.get(id)?.windowKey !== undefined; }
-  /** GG: csak a már csatlakoztatott gépen, rögzített olvasóparancs. */
-  async ggHostLoad(id: string) {
-    const runtime = this.machines.get(id);
-    if (!runtime?.ssh || !this.endpoint(id)) throw Error("machine_offline");
-    const generation = runtime.generation;
-    const text = await runtime.ssh.run(GG_HOST_LOAD_SCRIPT, undefined, 8000);
-    if (generation !== runtime.generation || !this.endpoint(id)) throw Error("machine_changed");
-    return parseGgHostLoad(text);
-  }
   trackTerminal(id: string, close: () => void): () => void {
     const runtime = this.machines.get(id);
     runtime?.terminals.add(close);

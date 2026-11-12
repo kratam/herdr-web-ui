@@ -33,7 +33,6 @@ import type { accountRowsFor } from "../account/account-row-source.ts";
 import type { RelayService } from "../relay/service.ts";
 import type { SystemSampler } from "../services/system-stats.ts";
 import type { UsageAccountList } from "../services/usage/usage-account-list.ts";
-import type { GgHostLoads } from "../services/gg/gg-host-load.ts";
 import type { GgWorkService } from "../services/gg/gg-work.ts";
 import type { GgDecisionService } from "../services/gg/gg-decisions.ts";
 import type { GgDiscussionService } from "../services/gg/gg-discussion.ts";
@@ -118,7 +117,6 @@ export interface RequestServices {
   /** Saját GG-kiegészítés (server/gg-overview.ts). */
   readonly ggOverview: GgOverviewService;
   readonly ggWork: GgWorkService;
-  readonly ggLoads: GgHostLoads;
   readonly ggDecisions: GgDecisionService;
   readonly ggDiscussion: GgDiscussionService;
   readonly voice: VoiceService;
