@@ -42,6 +42,8 @@ function fakeTailscale({ state = "Running", existing = {}, refuse }: { state?: s
   mkdirSync(bin);
   const listeners = JSON.stringify(existing).replace(/'/g, "");
   writeFileSync(join(bin, "tailscale"), `#!/bin/sh
+# the fork's tailscaleCommand pins a host tailscaled socket; the fake answers and logs either way
+case "$1" in --socket=*) shift ;; esac
 { printf '%s\\037' "$0" "$@"; printf '\\n'; } >> '${log}'
 if [ "$1" = status ]; then printf '%s' '${JSON.stringify({ BackendState: state, Self: { DNSName: `${DNS}.` } })}'; exit 0; fi
 if [ "$1" = serve ] && [ "$2" = status ]; then cat '${config}'; exit 0; fi
