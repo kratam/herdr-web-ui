@@ -7,7 +7,7 @@ import { readUpdateIpcRequest } from "../shared/update.ts";
 import { restoreRuntime } from "./herdr-core/runtime-file.ts";
 import { defaultStateDir, HANDOVER_EXIT, moveLegacyStateDir, updateStateDir } from "./update-state.ts";
 import { herdrMayListen, herdrSocketPath } from "./herdr/client.ts";
-import { legacyLauncherStateDir, withLegacyNames } from "./legacy-env.ts";
+import { legacyLauncherStateDir, realLauncherStateDir, withLegacyNames } from "./legacy-env.ts";
 import { COMPILED, ENTRIES, entryCommand, ROOT } from "./entries.ts";
 import { installedBinaryAt, pluginBinaryOf } from "./updater.ts";
 import { acquireOwnerDirectory } from "./owner-guard.ts";
@@ -25,7 +25,7 @@ export async function runSupervisor(root = ROOT) {
   const origin = `http://${probeHost}:${port}`;
   // a launcher from before the rename finds its releases only under the old state dir: the move
   // waits for a launcher of this version
-  const legacyStateDir = legacyLauncherStateDir(process.env);
+  const legacyStateDir = realLauncherStateDir(legacyLauncherStateDir(process.env));
   const supervisor = { root, port, directory: ROOT };
   // a folder a machine profile marked is its own: nothing of this launch happens there, the legacy move included
   // (server/profile-marker.ts)

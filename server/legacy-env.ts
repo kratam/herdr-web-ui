@@ -1,3 +1,4 @@
+import { lstatSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -39,6 +40,15 @@ export function adoptLegacyEnv(env: Record<string, string | undefined>): void {
 export function legacyLauncherStateDir(env: Record<string, string | undefined>): string | null {
   if (env["OVIS_LAUNCHER"] !== undefined || env["HERDR_WEB_SOURCE_ROOT"] === undefined) return null;
   return env["HERDR_WEB_STATE_DIR"] || join(env["XDG_CONFIG_HOME"] || join(homedir(), ".config"), "herdr-web-ui");
+}
+
+/**
+ * Saját: a régi (0.4.x) plugin-launcher a ~/.config/herdr-web-ui nevet adja, ami az átköltözés óta symlink a
+ * ~/.config/ovis-ra; a szerver (v0.5.16 óta) symlinkes state-könyvtárral nem indul el, ezért a valódi utat adjuk tovább.
+ */
+export function realLauncherStateDir(dir: string | null): string | null {
+  if (dir === null) return null;
+  try { return lstatSync(dir).isSymbolicLink() ? realpathSync(dir) : dir; } catch { return dir; }
 }
 
 export function mergeEnvLayers(layers: Record<string, string | undefined>[]): Record<string, string | undefined> {
