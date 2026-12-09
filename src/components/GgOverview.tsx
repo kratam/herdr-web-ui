@@ -5,7 +5,7 @@ import { copyText } from "../lib/clipboard.ts";
 import { openGgIssueTab } from "../lib/ggIssueTab.ts";
 import type { Machine } from "../../shared/machines.ts";
 import { createTab, createWorkspace, fetchAgentKinds } from "../lib/api.ts";
-import { buildGgGroups, hasKnownGgData, type GgGroup, type GgLiveWorkspace } from "../lib/ggOverview.ts";
+import { buildGgGroups, ggMachineOnline, hasKnownGgData, type GgGroup, type GgLiveWorkspace } from "../lib/ggOverview.ts";
 import { displayPaneTitle } from "./Sidebar.tsx";
 import { PANE_TABPANEL_ID } from "../lib/paneRegion.ts";
 import { TabStrip } from "./TabStrip.tsx";
@@ -52,7 +52,7 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
     document.addEventListener("visibilitychange", load);
     return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", load); };
   }, [cache]);
-  const localOnline = machines.find(machine => machine.id === "local")?.state === "connected";
+  const localOnline = ggMachineOnline(machines.find(machine => machine.id === "local"));
   useEffect(() => {
     let active = true;
     setAgents([]); setAgentError(null);
@@ -61,7 +61,7 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
   }, [localOnline, agentRead]);
   const live = useMemo<GgLiveWorkspace[]>(() => machines.flatMap(machine => (machine.snapshot?.workspaces ?? []).map(workspace => {
     const panes = machine.snapshot!.panes.filter(pane => pane.workspace_id === workspace.workspace_id);
-    return { machineId: machine.id, id: workspace.workspace_id, label: workspace.label, online: machine.state === "connected", roots: [...new Set([workspace.worktree?.repo_root, ...panes.map(pane => pane.cwd)].filter((path): path is string => Boolean(path)))], panes: panes.map(pane => ({ id: pane.pane_id, title: displayPaneTitle(pane), agent: pane.agent ?? null, status: pane.agent_status, error: pane.restore_error ?? null })) };
+    return { machineId: machine.id, id: workspace.workspace_id, label: workspace.label, online: ggMachineOnline(machine), roots: [...new Set([workspace.worktree?.repo_root, ...panes.map(pane => pane.cwd)].filter((path): path is string => Boolean(path)))], panes: panes.map(pane => ({ id: pane.pane_id, title: displayPaneTitle(pane), agent: pane.agent ?? null, status: pane.agent_status, error: pane.restore_error ?? null })) };
   })), [machines]);
   const groups = useMemo(() => buildGgGroups(feed, live), [feed, live]);
   const selected = target.workspaceId === null ? null : groups.find(group => group.machineId === target.machineId && group.workspaceId === target.workspaceId);
@@ -91,7 +91,7 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
     }
     if (!group.path) { setOpenError("Ehhez a repositoryhoz még nincs helyi megnyitási könyvtár rendelve."); return; }
     const local = machines.find(machine => machine.id === "local");
-    if (local?.state !== "connected" || !local.snapshot) { setOpenError("A helyi workspace-lista nem friss. Megnyitás előtt várd meg a kapcsolat helyreállását."); return; }
+    if (!ggMachineOnline(local) || !local?.snapshot) { setOpenError("A helyi workspace-lista nem friss. Megnyitás előtt várd meg a kapcsolat helyreállását."); return; }
     inFlight.current = true; setOpening(group.key);
     const requestedSelection = selection.current;
     try {
