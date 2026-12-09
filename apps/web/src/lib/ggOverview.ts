@@ -1,4 +1,5 @@
 import type { GgDecision, GgOverview, GgTask } from "../../shared/gg-overview.ts";
+import type { Machine } from "../../shared/machines.ts";
 
 export interface GgLivePane { id: string; title: string; agent: string | null; status: string; error: string | null }
 export interface GgLiveWorkspace { machineId: string; id: string; label: string; roots: string[]; panes: GgLivePane[]; online: boolean }
@@ -7,6 +8,8 @@ export interface GgGroup {
   online: boolean; tasks: GgTask[]; decisions: GgDecision[]; agents: GgLivePane[]; errors: Array<{ id: string; title: string; paneId?: string; url?: string | null }>;
 }
 const within = (root: string, parent: string): boolean => root === parent || root.startsWith(parent.replace(/\/$/, "") + "/");
+/** Az áttekintő API-hívásai előtti kapu: a PC kapcsolata él-e. Nem kiírás, ezért nem a pcRow szava. */
+export const ggMachineOnline = (machine: Pick<Machine, "state"> | undefined): boolean => machine?.state === "connected";
 export const hasKnownGgData = (feed: GgOverview | null): boolean => feed?.source.observed_at != null;
 export const overviewShortcutAllowed = (shortcut: string): boolean => ["palette", "toggle-sidebar", "new-session", "new-tab", "previous-pane", "next-pane", "settings"].includes(shortcut);
 
