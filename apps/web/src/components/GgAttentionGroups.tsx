@@ -7,7 +7,7 @@ import { ExternalLink } from "../lib/externalLink.ts";
 const SOON_PREVIEW = 10;
 
 /** Egy story-sor: mi ez, mi a következő lépés, és ha van előkészítés, annak rövid tartalma. */
-function Row({ row, showNext = true }: { row: StoryRow; showNext?: boolean }) {
+function Row({ row, showNext = true }: { row: StoryRow; showNext?: boolean | undefined }) {
   const url = row.tasks.find(task => task.url)?.url ?? null;
   const assessment = row.assessment;
   const priority = Math.min(...row.tasks.map(task => task.priority || 5));

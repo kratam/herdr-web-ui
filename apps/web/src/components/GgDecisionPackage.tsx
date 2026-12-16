@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import type { GgAssessment, GgDecision, GgPreservedAnswer } from "../../shared/gg-overview.ts";
-import type { GgDecisionDetail, GgDecisionReply } from "../../shared/gg-decisions.ts";
+import type { GgAssessment, GgDecision, GgPreservedAnswer } from "../../../../packages/protocol/gg-overview.ts";
+import type { GgDecisionDetail, GgDecisionReply } from "../../../../packages/protocol/gg-decisions.ts";
 import type { DecisionPackage } from "../lib/ggAttentionBoard.ts";
 import { decisionRequestKey, ggDecisionApi } from "../lib/ggDecisions.ts";
 import { ExternalLink } from "../lib/externalLink.ts";

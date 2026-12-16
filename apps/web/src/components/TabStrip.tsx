@@ -73,7 +73,7 @@ const said = (reason: unknown): string => reason instanceof ApiError ? reason.de
 
 export interface TabStripProps {
   /** Saját GG-kiegészítés: rögzített virtuális tab, natív tab-létrehozás nélkül. */
-  overview?: { selected: boolean; onSelect(): void };
+  overview?: { selected: boolean; onSelect(): void } | undefined;
   snapshot: SessionSnapshot;
   workspace: WorkspaceInfo;
   selectedPane: PaneInfo;
@@ -752,7 +752,12 @@ export function TabStrip({ snapshot, workspace, selectedPane, onSelectPane, pick
         onPointerDownCapture={(event) => { if (event.currentTarget.contains(event.target as Node)) typingAtPress.current = typingInPane(); }} aria-label={t("Tabs of {workspace}", { workspace: workspace.label })} aria-busy={reorder.moving} onKeyDown={onKeyDown} onScroll={onScroll}
         onFocus={(event) => { if (event.target.getAttribute("role") === "tab") focusedTab.current = event.target; }}
         onBlur={(event) => { if (event.relatedTarget !== null) focusedTab.current = null; }}>
-        {overview && <div className={`tab-strip-item tab-strip-overview${overview.selected ? " is-active" : ""}`}><button type="button" role="tab" className="tab-strip-tab" aria-label="Áttekintés" title="Áttekintés" aria-selected={overview.selected} aria-controls={panelId} tabIndex={overview.selected ? 0 : -1} onClick={overview.onSelect}><LayoutDashboard aria-hidden="true" /></button></div>}
+        {/* saját: a GG workspace-áttekintő ikon-tabja, a natív tabok elején, ugyanazokkal a tab-tokenekkel */}
+        {overview && <div className={cn("tab-strip-item tab-strip-overview relative flex flex-none items-center mb-0",
+          phoneRow ? "h-[var(--touch-target)]" : browserTabs ? "h-[var(--tab-h)] border-[length:var(--hairline)] border-solid rounded-sm [@media(pointer:coarse)]:h-[44px]" : "items-stretch",
+          overview.selected ? cn("is-active", browserTabs ? "bg-[var(--tab-open-bg)] border-[var(--tab-open-border)] shadow-[var(--tab-open-shadow)]" : !phoneRow && "bg-[var(--tab-open-bg)]") : browserTabs && "border-transparent hover:bg-[var(--tab-hover-bg)]")}>
+          <button type="button" role="tab" className={cn("tab-strip-tab inline-flex items-center justify-center h-full px-[var(--space-2)] bg-transparent border-0 cursor-pointer hover:text-text-strong focus-visible:text-text-strong focus-visible:[outline:var(--ring)] focus-visible:outline-offset-[var(--ring-inset-offset)] [@media(pointer:coarse),(max-width:768px)]:min-w-[var(--touch-target)] [@media(pointer:coarse),(max-width:768px)]:min-h-[var(--touch-target)] [&_svg]:w-[var(--icon-size-md)] [&_svg]:h-[var(--icon-size-md)]", overview.selected ? "text-text-strong" : "text-text-dim")}
+            aria-label="Áttekintés" title="Áttekintés" aria-selected={overview.selected} aria-controls={panelId} tabIndex={overview.selected ? 0 : -1} onClick={overview.onSelect}><LayoutDashboard aria-hidden="true" /></button></div>}
         {tabs.map((tab, index) => inRow !== null && !inRow.has(index) ? null : <RosterPanes key={tab.tab_id} machineId={machineId} panes={panesOf(tab)}>{(own) => {
           const active = !overview?.selected && tab.tab_id === selectedPane.tab_id;
           const status = statusOf(own);

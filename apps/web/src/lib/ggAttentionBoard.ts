@@ -1,4 +1,4 @@
-import type { GgAssessment, GgDecision, GgOverview, GgPreservedAnswer, GgSourceChecks, GgTask } from "../../shared/gg-overview.ts";
+import type { GgAssessment, GgDecision, GgOverview, GgPreservedAnswer, GgSourceChecks, GgTask } from "../../../../packages/protocol/gg-overview.ts";
 import { isGgSnoozed } from "./ggTaskAttention.ts";
 
 export interface StoryRow { story: string | null; title: string; tasks: GgTask[]; next: string; meta: string; assessment: GgAssessment | null; age_days: number | null }

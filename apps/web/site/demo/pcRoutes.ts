@@ -385,6 +385,9 @@ export async function route(url: URL, method: string, init: RequestInit | undefi
     if (tailscale === "command") return json({ port: 7317, relay: demoRelayStatus(), tailscale: { state: "running", dns_name: "workstation.example.ts.net", serving_url: null, serve_command: "tailscale serve --bg --https=443 http://127.0.0.1:7317", serve_url: "https://workstation.example.ts.net" } });
     return json({ port: 7317, relay: demoRelayStatus(), tailscale: { state: "running", dns_name: "workstation.example.ts.net", serving_url: "https://workstation.example.ts.net", serve_command: null, serve_url: null } });
   }
+  // saját GG-kiegészítés: a demó nem kapcsolódik GG-feladatsorhoz
+  if (path === "/api/gg/overview") return json({ tasks: [], decisions: [], repositories: [], source: { observed_at: null, error: "A demó nem kapcsolódik GG-feladatsorhoz." } });
+  if (path === "/api/gg/work") return error("gg_unsupported", "A demó nem kapcsolódik GG-feladatsorhoz.", 409);
   if (path === "/api/usage") {
     const report = usageReport();
     const removed = report.providers.filter((account) => removedUsageAccounts.has(account.key));

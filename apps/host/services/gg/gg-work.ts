@@ -1,11 +1,11 @@
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
-import type { GgOverview, GgTask } from "../shared/gg-overview.ts";
+import type { GgOverview, GgTask } from "../../../../packages/protocol/gg-overview.ts";
 import { GgAttentionStore } from "./gg-attention.ts";
-import reviewCandidates from "./gg-priority-review.json";
-import { jsonResponse } from "./http.ts";
-import { readCappedJson } from "./remote-json.ts";
+import { REVIEW_CANDIDATES } from "./gg-priority-review.ts";
+import { jsonResponse } from "../../platform/http.ts";
+import { readCappedJson } from "../../platform/remote-json.ts";
 
 type PriorityResult = { priority: number; updated_at: string; conflict?: boolean };
 type WritePriority = (story: string, expected: number, priority: number) => Promise<PriorityResult>;
@@ -48,7 +48,7 @@ export class GgWorkService {
         }
         const pending = Boolean(override && task.priority !== override.value && (!task.priority_source_updated_at || Date.parse(task.priority_source_updated_at) < Date.parse(override.updated_at)));
         const priority = pending ? override!.value : task.priority;
-        const candidate = task.story ? (reviewCandidates as Record<string, number>)[task.story] : undefined;
+        const candidate = task.story ? REVIEW_CANDIDATES[task.story] : undefined;
         return { ...task, priority, priority_sync_pending: pending, priority_needs_review: candidate !== undefined && candidate === priority && attention.reviewed_priority !== priority, snoozed_until: attention.snoozed_until ?? null };
       }) };
     } catch { return { ...feed, source: { ...feed.source, error: "A személyes átnézési állapot nem olvasható. A későbbre tétel most nem alkalmazható." } }; }

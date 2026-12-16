@@ -51,7 +51,7 @@ import { runtimeRoutes, updateRoutes } from "./runtime-routes.ts";
 import { moveSuggestionRoutes } from "./move-suggestion-routes.ts";
 import { serviceRoutes, usageRoutes } from "./service-routes.ts";
 import type { GgOverviewService } from "../services/gg/gg-overview.ts";
-import { ggRoutes } from "../services/gg/gg-routes.ts";
+import { ggRoutes } from "./gg-routes.ts";
 import { healthRoutes } from "./health-routes.ts";
 import { localRoutes } from "./local-routes.ts";
 import { askedRoutes } from "./asked-routes.ts";

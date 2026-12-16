@@ -1,5 +1,5 @@
-import type { GgDecision, GgOverview, GgTask } from "../../shared/gg-overview.ts";
-import type { Machine } from "../../shared/machines.ts";
+import type { GgDecision, GgOverview, GgTask } from "../../../../packages/protocol/gg-overview.ts";
+import type { Machine } from "../../../../packages/protocol/machines.ts";
 
 export interface GgLivePane { id: string; title: string; agent: string | null; status: string; error: string | null }
 export interface GgLiveWorkspace { machineId: string; id: string; label: string; roots: string[]; panes: GgLivePane[]; online: boolean }

@@ -6,11 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { chromePath } from "./chrome-path.ts";
-import { createServer } from "../server/index.ts";
-import { GgAttentionStore } from "../server/gg-attention.ts";
-import { GgWorkService } from "../server/gg-work.ts";
-import { GgOverviewService } from "../server/gg-overview.ts";
-import { sessionSnapshot, tabCreate, workspaceClose, workspaceCreate } from "../server/herdr/client.ts";
+import { createServer } from "../apps/host/index.ts";
+import { GgAttentionStore } from "../apps/host/services/gg/gg-attention.ts";
+import { GgWorkService } from "../apps/host/services/gg/gg-work.ts";
+import { GgOverviewService } from "../apps/host/services/gg/gg-overview.ts";
+import { sessionSnapshot, tabCreate, workspaceClose, workspaceCreate } from "../apps/host/herdr/client.ts";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "ovis-gg-overview-")));
 const openPath = join(root, "open"), closedPath = join(root, "closed");

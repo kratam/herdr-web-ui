@@ -8,7 +8,7 @@ export interface GgTask {
   repositories: string[];
   reason: string | null;
   updated_at: string | null;
-  priority?: number | null;
+  priority?: number | null | undefined;
   priority_source_updated_at?: string | null;
   priority_needs_review?: boolean;
   priority_sync_pending?: boolean;

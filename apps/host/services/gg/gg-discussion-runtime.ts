@@ -1,12 +1,12 @@
-import type { PendingMessage } from "../shared/protocol.ts";
-import { agentLaunch } from "./agent-launch.ts";
-import { launchArgsFault } from "../shared/launch-rules.ts";
-import { agentProcesses } from "./conversation.ts";
+import type { PendingMessage } from "../../../../packages/protocol/protocol.ts";
+import { agentLaunch } from "../../panes/agent-launch.ts";
+import { launchArgsFault } from "../../../../packages/protocol/launch-rules.ts";
+import { agentProcesses } from "../../panes/transcript-paths.ts";
 import { DEFAULT_DISCUSSION_REPOSITORY, discussionLaunchArgs, discussionWorkspace, GgDiscussionService, selectDiscussionAgent, type DiscussionIdentity } from "./gg-discussion.ts";
 import { repositoryMappings } from "./gg-overview.ts";
-import { paneProcessInfo, sessionSnapshot, tabCreate, tabRename, workspaceCreate } from "./herdr/client.ts";
-import { processStartedAt } from "./process-start.ts";
-import type { UsageService } from "./usage.ts";
+import { paneProcessInfo, sessionSnapshot, tabCreate, tabRename, workspaceCreate } from "../../herdr/client.ts";
+import { processStartedAt } from "../../platform/process-start.ts";
+import type { UsageService } from "../usage/usage.ts";
 
 /** Az Ovis meglévő indítása és üzenetsora; nincs új háttérfigyelő vagy közvetlen billentyűküldés. */
 export function discussionRuntime(root: string, usage: UsageService, queue: (pane: string, text: string, kind: string, requester: string, pid: number) => Promise<PendingMessage>): GgDiscussionService {

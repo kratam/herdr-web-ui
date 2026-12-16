@@ -3,13 +3,14 @@ import { ArrowUpRight, ChevronDown, RefreshCw, Terminal } from "lucide-react";
 import type { GgOverviewFeed } from "../lib/ggOverviewFeed.ts";
 import { copyText } from "../lib/clipboard.ts";
 import { openGgIssueTab } from "../lib/ggIssueTab.ts";
-import type { Machine } from "../../shared/machines.ts";
-import { createTab, createWorkspace, fetchAgentKinds } from "../lib/api.ts";
+import type { Machine } from "../../../../packages/protocol/machines.ts";
+import { fetchAgentKinds } from "../lib/api.ts";
+import { host } from "../lib/host.ts";
 import { buildGgGroups, ggMachineOnline, hasKnownGgData, type GgGroup, type GgLiveWorkspace } from "../lib/ggOverview.ts";
-import { displayPaneTitle } from "./Sidebar.tsx";
+import { displayPaneTitle } from "./SidebarParts.tsx";
 import { PANE_TABPANEL_ID } from "../lib/paneRegion.ts";
 import { TabStrip } from "./TabStrip.tsx";
-import type { PaneInfo, SessionSnapshot, WorkspaceInfo } from "../../shared/protocol.ts";
+import type { PaneInfo, SessionSnapshot, WorkspaceInfo } from "../../../../packages/protocol/protocol.ts";
 import type { AppActions } from "../lib/actions.ts";
 import type { GgOverview } from "../lib/useGgOverview.ts";
 import { GgTaskList } from "./GgTaskList.tsx";
@@ -95,7 +96,7 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
     inFlight.current = true; setOpening(group.key);
     const requestedSelection = selection.current;
     try {
-      const created = await createWorkspace({ cwd: group.path, label: group.label }, "local");
+      const created = await host.workspaces.createWorkspace({ cwd: group.path, label: group.label }, "local");
       if (mounted.current && selection.current === requestedSelection) onWorkspace("local", created.workspace_id, created.pane_id);
     } catch { if (mounted.current) setOpenError("A megnyitás eredménye nem igazolt. Frissítsd az Ovis workspace-listáját az újrapróbálás előtt."); }
     finally { inFlight.current = false; if (mounted.current) setOpening(null); }
@@ -106,7 +107,7 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
     const requestedSelection = selection.current;
     const active = () => mounted.current && selection.current === requestedSelection;
     try {
-      const outcome = await openGgIssueTab({ workspaceId: selected.workspaceId, title: task.story ? task.story + " · " + task.title : task.title, url: task.url, kind }, copyText, body => createTab(body, "local"), active);
+      const outcome = await openGgIssueTab({ workspaceId: selected.workspaceId, title: task.story ? task.story + " · " + task.title : task.title, url: task.url, kind }, copyText, body => host.workspaces.createTab(body, "local"), active);
       if (!active()) return;
       if (outcome.kind === "created") {
         if (outcome.tab.agent_started) onAgentPane("local", outcome.tab.pane_id, true);
@@ -158,11 +159,13 @@ export function GgOverviewPanel({ target, cache, machines, onWorkspace, onPane, 
 }
 
 /** A fejléc címe az áttekintő alatt (az App a pane-morzsa helyett ezt mutatja). */
-export function GgOverviewTitle({ target, tabs }: { target: GgOverviewTarget; tabs?: { label: string; open: boolean; toggle(anchor: HTMLElement): void } }) {
+export function GgOverviewTitle({ target, tabs }: { target: GgOverviewTarget; tabs?: { label: string; open: boolean; toggle(anchor: HTMLElement): void } | undefined }) {
   // telefonon (upstream: nincs tabsor) a cím nyitja a workspace tablistáját, ahogy a pane-nézetben
   const listed = tabs !== undefined && target.workspaceId !== null;
-  return <div className={`context${listed ? " has-tabs" : ""}`}><div className="context-title"><span className="context-title-text">{target.workspaceId === null ? "Globális áttekintés" : "Workspace-áttekintés"}</span>
-    {listed && <button type="button" className="context-tabs" aria-label={tabs.label} aria-haspopup="dialog" aria-expanded={tabs.open} onClick={(event) => tabs.toggle(event.currentTarget)}><ChevronDown aria-hidden="true" /></button>}
+  // az upstream fejléc-címének tokenes osztályai (AppHeader CONTEXT_*), mert a régi globális .context-* CSS megszűnt
+  return <div className={`context flex flex-row items-center flex-auto min-w-0 mr-[var(--space-1)] overflow-hidden leading-[var(--lh-tight)]${listed ? " has-tabs" : ""}`}>
+    <div className="context-title flex items-center gap-[var(--space-2)] flex-[0_1_auto] min-w-0 max-w-full text-md font-semibold text-text-strong tracking-[var(--tracking-tight)]"><span className="context-title-text min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{target.workspaceId === null ? "Globális áttekintés" : "Workspace-áttekintés"}</span>
+    {listed && <button type="button" className="context-tabs inline-flex items-center justify-center flex-none w-[var(--touch-target)] h-[var(--touch-target)] -my-[var(--space-2)] p-0 bg-transparent border-0 text-text-dim cursor-pointer [&_svg]:w-[var(--icon-size-md)] [&_svg]:h-[var(--icon-size-md)]" aria-label={tabs.label} aria-haspopup="dialog" aria-expanded={tabs.open} onClick={(event) => tabs.toggle(event.currentTarget)}><ChevronDown aria-hidden="true" /></button>}
   </div></div>;
 }
 
@@ -181,12 +184,12 @@ export function GgOverviewHost({ gg, machines, snapshot, selectedMachineId, sele
   /** telefon: a tabokat a fejléc címe listázza (TabStrip `inHeader`/`sheet`) */
   inHeader?: boolean;
   sheet?: HTMLElement | null;
-  onSheetClose?: () => void;
+  onSheetClose?: (() => void) | undefined;
 }) {
   const target = gg.target;
   if (target === null) return null;
   return <div className="gg-overview-host">
-    {!headerStrip && target.workspaceId !== null && selectedPane && selectedWorkspace && selectedMachineId === target.machineId && selectedWorkspace.workspace_id === target.workspaceId && snapshot && <TabStrip snapshot={snapshot} workspace={selectedWorkspace} selectedPane={selectedPane} onSelectPane={gg.selectPane} onNewTab={() => actions.openNewTab()} onNewTerminal={() => actions.openTerminalTab()} overview={{ selected: true, onSelect: () => undefined }} inHeader={inHeader} sheet={sheet} onSheetClose={onSheetClose} />}
+    {!headerStrip && target.workspaceId !== null && selectedPane && selectedWorkspace && selectedMachineId === target.machineId && selectedWorkspace.workspace_id === target.workspaceId && snapshot && <TabStrip snapshot={snapshot} workspace={selectedWorkspace} selectedPane={selectedPane} onSelectPane={gg.selectPane} onNewTab={() => actions.openNewTab()} onNewTerminal={() => actions.openTerminalTab()} overview={{ selected: true, onSelect: () => undefined }} inHeader={inHeader} sheet={sheet} {...(onSheetClose ? { onSheetClose } : {})} />}
     <GgOverviewPanel cache={gg.feed} onAgentPane={(machineId, paneId, started) => { if (started) actions.agentStarted(machineId, paneId); gg.selectTarget(machineId, paneId); void load(); }} target={target} machines={machines} onPane={(machineId, paneId) => gg.selectTarget(machineId, paneId)} onWorkspace={(machineId, workspaceId, paneId) => { gg.selectTarget(machineId, paneId); gg.setTarget({ machineId, workspaceId }); void load(); }} onGlobal={() => gg.setTarget({ machineId: "local", workspaceId: null })} />
   </div>;
 }

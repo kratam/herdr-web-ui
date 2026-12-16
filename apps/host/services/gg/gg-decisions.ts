@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { GgDecisionBinding, GgDecisionDetail, GgDecisionReceipt, GgPrRef } from "../shared/gg-decisions.ts";
+import type { GgDecisionBinding, GgDecisionDetail, GgDecisionReceipt, GgPrRef } from "../../../../packages/protocol/gg-decisions.ts";
 import { callGgTool, type GgToolCall } from "./gg-mcp.ts";
 
 const object = (value: unknown): Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};

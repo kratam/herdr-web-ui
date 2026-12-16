@@ -1,5 +1,5 @@
 import { expect, it } from "bun:test";
-import type { GgTask } from "../../shared/gg-overview.ts";
+import type { GgTask } from "../../../../packages/protocol/gg-overview.ts";
 import { selectGgTasks } from "./ggTaskAttention.ts";
 const task: GgTask = { id: "a", title: "A", state: "planned", story: "IT-1", url: null, repositories: [], reason: null, updated_at: null };
 it("prioritásban a sürgős az első, besorolatlan a végén; a halasztott lejáratkor visszakerül", () => {

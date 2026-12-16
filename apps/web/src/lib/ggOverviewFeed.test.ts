@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { GgOverview } from "../../shared/gg-overview.ts";
+import type { GgOverview } from "../../../../packages/protocol/gg-overview.ts";
 import { GgOverviewFeed } from "./ggOverviewFeed.ts";
 const data: GgOverview = { tasks: [], decisions: [], repositories: [], source: { observed_at: "2026-10-23T12:00:00Z", error: null } };
 test("retains known data between readers and refreshes stale data in the background", async () => {

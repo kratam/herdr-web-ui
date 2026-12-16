@@ -1,4 +1,4 @@
-import type { CreateTabRequest, TabCreated } from "../../shared/protocol.ts";
+import type { CreateTabRequest, TabCreated } from "../../../../packages/protocol/protocol.ts";
 export interface GgIssueTab { workspaceId: string; title: string; url: string; kind: "codex" | "claude" }
 type Outcome = { kind: "created"; tab: TabCreated } | { kind: "copy_failed" | "canceled" | "unconfirmed" };
 

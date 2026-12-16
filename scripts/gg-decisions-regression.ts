@@ -7,11 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { chromePath } from "./chrome-path.ts";
-import { createServer } from "../server/index.ts";
-import { GgOverviewService } from "../server/gg-overview.ts";
-import { GgDecisionService } from "../server/gg-decisions.ts";
-import { GgDiscussionService, type DiscussionIdentity } from "../server/gg-discussion.ts";
-import { sessionSnapshot, tabCreate, workspaceClose, workspaceCreate } from "../server/herdr/client.ts";
+import { createServer } from "../apps/host/index.ts";
+import { GgOverviewService } from "../apps/host/services/gg/gg-overview.ts";
+import { GgDecisionService } from "../apps/host/services/gg/gg-decisions.ts";
+import { GgDiscussionService, type DiscussionIdentity } from "../apps/host/services/gg/gg-discussion.ts";
+import { sessionSnapshot, tabCreate, workspaceClose, workspaceCreate } from "../apps/host/herdr/client.ts";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "ovis-gg-decisions-")));
 let server: ReturnType<typeof createServer> | undefined, browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;

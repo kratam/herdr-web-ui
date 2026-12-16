@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { GgTask } from "../../shared/gg-overview.ts";
+import type { GgTask } from "../../../../packages/protocol/gg-overview.ts";
 import type { GgOverviewFeed } from "../lib/ggOverviewFeed.ts";
 import { GG_PRIORITIES, isGgSnoozed, selectGgTasks, type GgTaskFilter } from "../lib/ggTaskAttention.ts";
 import { reasonLabels } from "../lib/ggAttentionBoard.ts";
@@ -19,7 +19,10 @@ export function GgTaskList({ tasks, cache, disabled, chip, actions }: { tasks: G
   const [date, setDate] = useState("");
   useEffect(() => {
     const tick = window.setInterval(() => { if (!document.hidden) setNow(Date.now()); }, 30_000);
-    return () => window.clearInterval(tick);
+    // a rejtett lap után azonnal frissül, ne csak a következő körben
+    const shown = () => { if (!document.hidden) setNow(Date.now()); };
+    document.addEventListener("visibilitychange", shown);
+    return () => { window.clearInterval(tick); document.removeEventListener("visibilitychange", shown); };
   }, []);
   const change = async (task: GgTask, body: Record<string, unknown>) => {
     if (saving.current) return;

@@ -1,5 +1,5 @@
-import type { GgDecisionDetail, GgDecisionReceipt, GgDecisionReply, GgDiscussionReceipt } from "../../shared/gg-decisions.ts";
-import { apiFetch } from "./api-request-id.ts";
+import type { GgDecisionDetail, GgDecisionReceipt, GgDecisionReply, GgDiscussionReceipt } from "../../../../packages/protocol/gg-decisions.ts";
+import { apiFetch } from "./host.ts";
 import type { MachineSessionRegistry } from "./machineSession.ts";
 
 async function request<T>(path: string, body?: unknown): Promise<T> {

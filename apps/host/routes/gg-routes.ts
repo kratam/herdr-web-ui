@@ -1,8 +1,8 @@
 // Saját GG-kiegészítés: a /api/gg/* útvonalak egy route-csoportban, hogy a dispatch.ts-ben csak egy név álljon.
-import { jsonResponse, setRequestRoute } from "../../platform/http.ts";
-import { NO_ROUTE, type RouteAnswer, type RouteRequest } from "../../routes/route-request.ts";
-import { handleGgOverviewRequest } from "./gg-overview.ts";
-import { handleGgDecisionRequest } from "./gg-decision-routes.ts";
+import { jsonResponse, setRequestRoute } from "../platform/http.ts";
+import { NO_ROUTE, type RouteAnswer, type RouteRequest } from "./route-request.ts";
+import { handleGgOverviewRequest } from "../services/gg/gg-overview.ts";
+import { handleGgDecisionRequest } from "../services/gg/gg-decision-routes.ts";
 
 export function ggRoutes(route: RouteRequest): RouteAnswer | Promise<RouteAnswer> {
   const { request, pathname, ctx, readOnly, bridgeAuthorized } = route;

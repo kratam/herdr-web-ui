@@ -9,7 +9,6 @@ import { GgOverviewService, liveRepositoryRoots } from "./services/gg/gg-overvie
 import { GgAttentionStore } from "./services/gg/gg-attention.ts";
 import { GgWorkService } from "./services/gg/gg-work.ts";
 import { GgDecisionService } from "./services/gg/gg-decisions.ts";
-import type { GgDiscussionService } from "./services/gg/gg-discussion.ts";
 import { discussionRuntime } from "./services/gg/gg-discussion-runtime.ts";
 import { createCore, type SocketData } from "./core/index.ts";
 import { GgAssessmentService } from "./services/gg/gg-assessments.ts";
@@ -522,8 +521,6 @@ export function createServer(
     if (account !== null) {
       try { usageAccounts.restore(account); }
       catch (error) { console.warn("Could not restore the signed-in account to Ovis", error instanceof Error ? error.message : String(error)); }
-  const ggWork = options.ggWork ?? new GgWorkService(new GgAttentionStore(options.stateDir ?? defaultStateDir()));
-  const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots, assessments: (() => { const service = new GgAssessmentService(); return () => service.read(); })() });
     }
   });
   const voice = options.voice ?? new VoiceService({ stateDir, env: process.env, fetch });
@@ -610,8 +607,6 @@ export function createServer(
   if (seenMarker) {
     seen.subscribe((finish, presented) => presented !== "new" ? markSeen(finish, false) : undefined);
     seen.onPresented((finish) => markSeen(finish, true));
-  const ggDecisions = options.ggDecisions ?? new GgDecisionService();
-  const ggDiscussion = options.ggDiscussion ?? discussionRuntime(stateDir, usage, queueFirstMessage);
   }
   // started after createCore's PTY host check (apps/host/pty/host.ts probeRustHost), which can hold the thread up to 6 s: that wait
   // would count against the read's own 2.5 s limit, and a read cut short leaves the owner unknown for 5 minutes
@@ -764,6 +759,11 @@ export function createServer(
       accountRows?.store()?.commitList(snapshot);
     },
   });
+  // saját GG-kiegészítés
+  const ggWork = options.ggWork ?? new GgWorkService(new GgAttentionStore(options.stateDir ?? defaultStateDir()));
+  const ggOverview = options.ggOverview ?? new GgOverviewService({ roots: liveRepositoryRoots, assessments: (() => { const service = new GgAssessmentService(); return () => service.read(); })() });
+  const ggDecisions = options.ggDecisions ?? new GgDecisionService();
+  const ggDiscussion = options.ggDiscussion ?? discussionRuntime(stateDir, usage, queueFirstMessage);
   const services: RequestServices = {
     runtimeMove: options.runtimeService ? moveService({
       stateDir, port: server.port ?? DEFAULT_PORT, serving: runtime, facts: () => options.runtimeService?.facts(),

@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import { readStateDocument, writeStateDocument } from "./state-document.ts";
+import { readStateDocument, writeStateDocument } from "../../platform/state-document.ts";
 
 export interface GgAttention {
   snoozed_until?: string | null;
   reviewed_priority?: number;
   priority_confirmed_at?: string;
   priority_intent?: string;
-  priority_override?: { value: number; updated_at: string };
+  priority_override?: { value: number; updated_at: string } | undefined;
 }
 /** Személyes átnézés, nem core-futtatási kapu. Egy Ovis-szerver minden böngészője megosztja. */
 export class GgAttentionStore {

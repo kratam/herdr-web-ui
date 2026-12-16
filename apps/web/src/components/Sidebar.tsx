@@ -100,7 +100,7 @@ interface ConfirmState { title: string; body: string; action?: string; run: () =
 
 export interface SidebarProps {
   /** Saját GG-áttekintő megnyitása a workspace nevére kattintva. */
-  onWorkspaceOverview?: (workspaceId: string, paneId: string) => void;
+  onWorkspaceOverview?: ((workspaceId: string, paneId: string) => void) | undefined;
   snapshot: SessionSnapshot | null;
   online: boolean;
   selectedPaneId: string | null;

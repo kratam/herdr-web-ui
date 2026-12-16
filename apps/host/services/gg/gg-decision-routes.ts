@@ -1,8 +1,8 @@
 import type { GgDecisionService } from "./gg-decisions.ts";
 import { DEFAULT_DISCUSSION_REPOSITORY, discussionRepository, type GgDiscussionService } from "./gg-discussion.ts";
 import type { GgOverviewService } from "./gg-overview.ts";
-import { jsonResponse } from "./http.ts";
-import { readCappedJson } from "./remote-json.ts";
+import { jsonResponse } from "../../platform/http.ts";
+import { readCappedJson } from "../../platform/remote-json.ts";
 
 const messages: Record<string, string> = {
   stale_target: "A döntés alapja közben megváltozott. Olvasd újra a kérdést; a válaszod megmarad.",

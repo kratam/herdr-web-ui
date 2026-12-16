@@ -36,8 +36,6 @@ class DemoEventSource extends EventTarget {
       this.listener(new MessageEvent("message", { data: JSON.stringify({ type: "preferences", preferences } satisfies MachineEvent) }));
     }, 30);
   }
-  if (path === "/api/gg/overview") return json({ tasks: [], decisions: [], repositories: [], source: { observed_at: null, error: "A demó nem kapcsolódik GG-feladatsorhoz." } });
-  if (path === "/api/gg/work") return error("gg_unsupported", "A demó nem kapcsolódik GG-feladatsorhoz.", 409);
   close(): void { this.readyState = 2; sseListeners.delete(this.listener); }
 }
 window.EventSource = function (url: string | URL, init?: EventSourceInit) {

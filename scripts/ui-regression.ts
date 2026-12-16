@@ -249,6 +249,12 @@ async function uiDesktopPage(s: UiSetup) {
     }, hidden);
     const selectPane = async (paneId: string) => {
       await page.locator(`.pane-select[title^="${paneId} —"]`).click();
+      // saját: a workspace-sor az utolsó nézetét állítja vissza; áttekintőből a natív tab visz a pane-re
+      if (await page.locator(".gg-overview").isVisible()) {
+        const pane = (await sessionSnapshot()).panes.find((entry) => entry.pane_id === paneId);
+        assert.ok(pane, "the test pane is still registered");
+        await page.locator(`.tab-strip-tab[data-tab-id="${pane.tab_id}"]`).click();
+      }
       await page.locator(`.pane-frame[data-layout-pane="${paneId}"]`).getByRole("log").waitFor();
     };
     return { composer, page, context, pendingReady, inputs, pendingActions, sockets, routed, heldReceipts,
@@ -774,7 +780,7 @@ async function uiMainA(s: UiSetup, a: UiDesktopPage) {
     // a pane shortcut switches panes and types nothing: xterm used to send ESC[1;6B / ESC[1;6A too
     const selectedTitle = () => page.locator(".pane-item.is-selected .pane-select").getAttribute("title");
     const selectPaneView = async (paneId: string) => {
-      await selectPaneView(paneId);
+      await page.locator(`.pane-select[title^="${paneId} —"]`).click();
       // A workspace-sor az utolsó nézetét állítja vissza; áttekintőből a natív tab visz a pane-re.
       if (await page.locator(".gg-overview").isVisible()) {
         const pane = (await sessionSnapshot()).panes.find((entry) => entry.pane_id === paneId);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import type { Machine } from "../../shared/machines.ts";
+import type { Machine } from "../../../../packages/protocol/machines.ts";
 import type { GgOverviewTarget } from "../components/GgOverview.tsx";
 import type { PaneView } from "./actions.ts";
 import { overviewShortcutAllowed } from "./ggOverview.ts";
@@ -8,7 +8,7 @@ import { adjacentGgTab } from "./ggOverviewNavigation.ts";
 import { lastViewedPane, rememberViewedPane } from "./lastViewedPane.ts";
 import type { ShortcutId } from "./shortcuts.ts";
 
-type SelectTarget = (machineId: string, paneId: string | null, view?: PaneView, keepNote?: boolean) => void;
+type SelectTarget = (machineId: string, paneId: string | null, view?: PaneView, keepNote?: boolean, focusInput?: boolean) => void;
 type SelectPane = (paneId: string, focusInput?: boolean) => void;
 interface RosterPane { pane_id: string; workspace_id: string }
 
@@ -35,9 +35,9 @@ export function useGgOverview({ locked, watching, snapshot, selectedMachineId, s
   useEffect(() => { if (locked !== false) feed.clear(); }, [locked, feed]);
 
   // minden pane-választás kilép az áttekintőből, a selectTargetRef-en át történők is (értesítés, címsor, gépváltás)
-  const selectTarget = useCallback<SelectTarget>((machineId, paneId, view, keepNote) => {
+  const selectTarget = useCallback<SelectTarget>((machineId, paneId, view, keepNote, focusInput) => {
     setTarget(null);
-    selectTargetBase(machineId, paneId, view, keepNote);
+    selectTargetBase(machineId, paneId, view, keepNote, focusInput);
   }, [selectTargetBase]);
   const selectTargetRef = useRef(selectTarget); selectTargetRef.current = selectTarget;
   const selectPane = useCallback((paneId: string, focusInput = true) => {

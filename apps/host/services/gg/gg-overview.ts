@@ -4,9 +4,9 @@ import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import type { GgAssessmentFeed, GgDecision, GgOverview, GgRepository, GgTask } from "../shared/gg-overview.ts";
-import { jsonResponse } from "./http.ts";
-import { sessionSnapshot } from "./herdr/client.ts";
+import type { GgAssessmentFeed, GgDecision, GgOverview, GgRepository, GgTask } from "../../../../packages/protocol/gg-overview.ts";
+import { jsonResponse } from "../../platform/http.ts";
+import { sessionSnapshot } from "../../herdr/client.ts";
 
 const exec = promisify(execFile);
 const FRESH_MS = 60_000;

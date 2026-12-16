@@ -38,7 +38,6 @@ import type { useSearchRequest } from "./lib/useSearchRequest.ts";
 import type { HerdrPane } from "../../../packages/protocol/protocol.ts";
 import type { useRenameRequest } from "./lib/useRenameRequest.ts";
 import type { useGgOverview } from "./lib/useGgOverview.ts";
-import type { useGgOverview } from "./lib/useGgOverview.ts";
 import type { useFilePanels } from "./lib/useFilePanels.ts";
 import type { useConnectionChip, useServerMessageHandler } from "./lib/useConnectionChip.ts";
 import type { HerdrIdentity } from "../../../packages/protocol/machines.ts";
@@ -54,8 +53,6 @@ function SlotSessions({ slot, machineIds, children }: { slot: SplitSlot; machine
 export interface AppPaneSlotsProps {
   /** saját GG-áttekintő: a tabsor Áttekintés-tabja */
   ggTabOverview: ReturnType<typeof useGgOverview>["tabOverview"];
-  /** saját GG-áttekintő */
-  gg: ReturnType<typeof useGgOverview>;
   apple: boolean;
   settings: ReturnType<typeof useSettings>["settings"];
   resolvedEntry: ReturnType<typeof useSettings>["resolvedEntry"];

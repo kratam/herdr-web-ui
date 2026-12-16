@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { buildGgGroups, hasKnownGgData, overviewShortcutAllowed, type GgLiveWorkspace } from "./ggOverview.ts";
-import type { GgOverview } from "../../shared/gg-overview.ts";
+import type { GgOverview } from "../../../../packages/protocol/gg-overview.ts";
 
 const feed: GgOverview = { tasks: [{ id: "t", title: "Feladat", state: "waiting", story: "IT-1", url: null, repositories: ["GuestGuru/a"], reason: null, updated_at: null }], decisions: [{ id: "q", task_id: "t", text: "Kérdés", proposal: null, url: null }], repositories: [{ repository: "GuestGuru/a", label: "a", path: "/repos/a" }], source: { error: null, observed_at: "2026-10-23T12:00:00Z" } };
 const live: GgLiveWorkspace = { machineId: "local", id: "w1", label: "Élő", roots: ["/repos/a/sub"], panes: [{ id: "p1", title: "Worker", agent: "claude", status: "blocked", error: null }], online: true };

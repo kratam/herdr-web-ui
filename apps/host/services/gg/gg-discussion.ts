@@ -1,11 +1,11 @@
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { AGENT_NAME_MAX_LENGTH } from "../shared/agent-name.ts";
+import { AGENT_NAME_MAX_LENGTH } from "../../../../packages/protocol/agent-name.ts";
 import { unlinkSync } from "node:fs";
-import type { GgDecisionDetail, GgDiscussionReceipt } from "../shared/gg-decisions.ts";
-import type { UsageLaunchProfile } from "./usage.ts";
-import { readStateDocument, writeStateDocument } from "./state-document.ts";
-import { PendingInputError, samePendingIdentity } from "./pending-input.ts";
+import type { GgDecisionDetail, GgDiscussionReceipt } from "../../../../packages/protocol/gg-decisions.ts";
+import type { UsageLaunchProfile } from "../usage/usage.ts";
+import { readStateDocument, writeStateDocument } from "../../platform/state-document.ts";
+import { PendingInputError, samePendingIdentity } from "../../panes/pending-input.ts";
 
 export interface DiscussionIdentity { pane_id: string; terminal_id: string; agent: string; name: string; process_pid: number; process_birth: number; session: string | null }
 export interface DiscussionAgent { kind: "claude" | "codex"; args: string[]; env: Record<string, string> }

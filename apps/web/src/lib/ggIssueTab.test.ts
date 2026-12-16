@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { openGgIssueTab } from "./ggIssueTab.ts";
-import type { CreateTabRequest } from "../../shared/protocol.ts";
+import type { CreateTabRequest } from "../../../../packages/protocol/protocol.ts";
 const input = { workspaceId: "w1", title: "IT-1983 · Áttekintő", url: "https://github.com/GuestGuru/agent-tasks/issues/195", kind: "codex" as const };
 test("copies the URL before creating an agent tab without any prompt or send fields", async () => {
   const events: string[] = []; const requests: CreateTabRequest[] = [];

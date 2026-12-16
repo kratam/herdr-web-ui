@@ -1,5 +1,5 @@
-import type { GgOverview } from "../../shared/gg-overview.ts";
-import { apiFetch } from "./api-request-id.ts";
+import type { GgOverview } from "../../../../packages/protocol/gg-overview.ts";
+import { apiFetch } from "./host.ts";
 interface FeedState { feed: GgOverview | null; error: string | null; loading: boolean }
 const empty = (): FeedState => ({ feed: null, error: null, loading: false });
 

@@ -1,4 +1,5 @@
-{
+// Saját: a prioritás-átnézés javaslatai storyként (korábban JSON; a tsconfig.server.json csak .ts-t vesz fel).
+export const REVIEW_CANDIDATES: Readonly<Record<string, number>> = {
   "IT-1030": 4,
   "IT-1038": 3,
   "IT-1062": 3,
@@ -46,4 +47,4 @@
   "IT-1904": 1,
   "IT-1955": 3,
   "IT-1959": 3
-}
+};

@@ -1,4 +1,4 @@
-import type { GgAssessment, GgAssessmentContextSection, GgAssessmentFeed, GgPreservedAnswer, GgSourceChecks } from "../shared/gg-overview.ts";
+import type { GgAssessment, GgAssessmentContextSection, GgAssessmentFeed, GgPreservedAnswer, GgSourceChecks } from "../../../../packages/protocol/gg-overview.ts";
 import { callGgTool, type GgToolCall } from "./gg-mcp.ts";
 
 const FRESH_MS = 300_000;

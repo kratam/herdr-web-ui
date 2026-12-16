@@ -1,4 +1,4 @@
-import type { GgTask } from "../../shared/gg-overview.ts";
+import type { GgTask } from "../../../../packages/protocol/gg-overview.ts";
 export type GgTaskFilter = "now" | "unranked" | "review" | "snoozed" | "all";
 export const GG_PRIORITIES = ["Besorolandó", "Sürgős", "Magas", "Normál", "Alacsony"];
 export const isGgSnoozed = (task: GgTask, now: number): boolean => task.state === "planned" && Boolean(task.snoozed_until && Date.parse(task.snoozed_until) > now);

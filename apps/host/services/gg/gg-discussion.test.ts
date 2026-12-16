@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_DISCUSSION_REPOSITORY, discussionLaunchArgs, discussionWorkspace, discussionRepository, GgDiscussionService, selectDiscussionAgent, type DiscussionAgent, type DiscussionIdentity } from "./gg-discussion.ts";
 import { writeFileSync } from "node:fs";
-import type { GgDecisionDetail } from "../shared/gg-decisions.ts";
-import { PendingInputError } from "./pending-input.ts";
-import { AGENT_NAME_PATTERN } from "../shared/agent-name.ts";
-import { launchArgsFault, MAX_FIRST_MESSAGE_CHARS } from "../shared/launch-rules.ts";
+import type { GgDecisionDetail } from "../../../../packages/protocol/gg-decisions.ts";
+import { PendingInputError } from "../../panes/pending-input.ts";
+import { AGENT_NAME_PATTERN } from "../../../../packages/protocol/agent-name.ts";
+import { launchArgsFault, MAX_FIRST_MESSAGE_CHARS } from "../../../../packages/protocol/launch-rules.ts";
 
 const roots: string[] = [];
 afterEach(() => { for (const path of roots.splice(0)) rmSync(path, { recursive: true, force: true }); });

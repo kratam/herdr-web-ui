@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { GgAssessment, GgOverview, GgTask } from "../../shared/gg-overview.ts";
+import type { GgAssessment, GgOverview, GgTask } from "../../../../packages/protocol/gg-overview.ts";
 import { buildAttentionBoard, reasonLabels } from "./ggAttentionBoard.ts";
 
 const NOW = Date.parse("2026-10-27T12:00:00.000Z");

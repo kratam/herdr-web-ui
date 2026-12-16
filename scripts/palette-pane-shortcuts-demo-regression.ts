@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { buildDemoApp } from "./demo-build.ts";
 import { DEMO_PREFIX, serveDemo } from "./demo-server.ts";
-import panes from "../site/demo/fixtures/panes.json";
+import panes from "../apps/web/site/demo/fixtures/panes.json";
 
 const app = mkdtempSync(join(tmpdir(), "herdr-palette-shortcuts-demo-"));
 try {

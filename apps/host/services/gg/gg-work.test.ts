@@ -2,7 +2,7 @@ import { expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { GgOverview } from "../shared/gg-overview.ts";
+import type { GgOverview } from "../../../../packages/protocol/gg-overview.ts";
 import { GgAttentionStore } from "./gg-attention.ts";
 import { GgWorkService } from "./gg-work.ts";
 const feed: GgOverview = { tasks: [{ id: "t1", title: "A", state: "planned", story: "IT-1030", url: null, repositories: [], reason: null, updated_at: null, priority: 4 }], decisions: [], repositories: [], source: { error: null, observed_at: new Date(0).toISOString() } };
