@@ -346,8 +346,9 @@ function resolveLinkChain(
         if (seenPaths.some((prev) => normalizeForCompare(prev, platform) === normalizeForCompare(nextFull, platform))) {
           throw failError();
         }
-        seenPaths.push(resolvedLink);
-        if (nextFull !== resolvedLink) seenPaths.push(nextFull);
+        // Csak a teljes útvonal új alakja kerül be: egy köztes symlink célja (macOS: /tmp -> /private/tmp)
+        // nem védett, különben a védett mappa helyett az egész célkönyvtár tiltott lenne.
+        seenPaths.push(nextFull);
         current = nextFull;
         expanded = true;
         break;

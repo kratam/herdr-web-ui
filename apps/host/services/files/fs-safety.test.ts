@@ -404,6 +404,26 @@ describe("fs-safety (#6520 all 11 alias & TOCTOU cases)", () => {
     expectSafetyError(() => listDirectories(stateDir, false, false, undefined, policy), "forbidden_root");
   });
 
+  it.skipIf(process.platform === "win32")("protects a state dir behind a symlinked ancestor without protecting the link's target", () => {
+    // macOS: /tmp -> /private/tmp. A state dir under /tmp must not put all of /private/tmp off limits.
+    const root = mkdtempSync(join(tmpdir(), "ovis-fs-safety-link-"));
+    temps.push(root);
+    const real = join(root, "real");
+    mkdirSync(join(real, "state"), { recursive: true });
+    mkdirSync(join(real, "workspace", "sub"), { recursive: true });
+    symlinkSync(real, join(root, "alias"), "dir");
+    const homeDir = join(root, "home");
+    mkdirSync(homeDir);
+    const stateDir = join(root, "alias", "state");
+    const policy: FileSafetyPolicy = { stateDir, homeDir, env: { HOME: homeDir, OVIS_STATE_DIR: stateDir } };
+
+    const listed = listDirectories(join(real, "workspace"), false, false, undefined, policy);
+    expect(listed?.directories).toEqual(["sub"]);
+    expectSafetyError(() => listDirectories(join(real, "state"), false, false, undefined, policy), "forbidden_root");
+    // A symlinkes útvonal már a symlink miatt is elutasított.
+    expectSafetyError(() => listDirectories(stateDir, false, false, undefined, policy));
+  });
+
   it("7. Windows: refuses an NTFS junction to a protected folder, including when resolving it fails", () => {
     // 7a: Windows junction at C:\Users\dev\.ssh -> D:\real-ssh; even when realpathSync throws EUNKNOWN
     // (as Bun does on live Windows junctions), readlink resolves it and blocks D:\real-ssh\sub!
