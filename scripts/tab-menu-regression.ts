@@ -583,7 +583,8 @@ async function checkPhone(browser: Browser, origin: string, first: string, secon
     await screen(page, second).waitFor({ state: "attached" });
     assert.equal(await page.locator(".pane-frame:visible").count(), 1, "a phone shows the split tab's open pane alone");
     assert.equal(await frame(page, first).isVisible(), true, "the open pane is the one shown");
-    assert.equal(await page.locator(".pane-frame").count(), 2, "its sibling stays mounted");
+    // Az asztali rész UI-ból zárt harmadik pane-je az új oldal első snapshotjában még szerepelhet; a következő eseménnyel eltűnik.
+    await until(async () => await page.locator(".pane-frame").count() === 2, "its sibling stays mounted and the closed pane is gone");
     assert.equal(await page.locator(".pane-divider").count(), 0, "a phone draws no split boundary");
     assert.equal(await page.locator(".pane-slot .tab-strip").count(), 0, "the phone draws no tab row under the header");
     const listBox = await rect(page.locator(".app-header .header-tabs-sheet"), "the header's chevron");
